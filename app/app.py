@@ -176,6 +176,8 @@ def load_users():
         if kind == "password":
             u["digest"] = rec.get("digest", "")
             u["must_change"] = bool(rec.get("must_change"))
+        elif kind == "must_change":
+            u["must_change"] = bool(rec.get("must_change"))
         elif kind == "role" and rec.get("role") in ROLES:
             u["role"] = rec["role"]
         elif kind == "active":
@@ -777,13 +779,13 @@ def delete_entry(entry_id):
 
 # --------------------------------------------------------------------------
 # Benutzerverwaltung - Passwoerter sieht nie jemand ausser ihrem Besitzer.
-# Ein Admin vergibt nur Einmal-Passwoerter, die beim ersten Login ersetzt
-# werden muessen.
+# Ein Admin vergibt hoechstens Einmal-Passwoerter, die beim naechsten Login
+# ersetzt werden muessen.
 # --------------------------------------------------------------------------
-def _users_page(error=None, vals=None):
+def _users_page(error=None, vals=None, info=None):
     return render_template_string(
         USERS_HTML, users=sorted(load_users().items()), roles=ROLES,
-        me=g.user["name"], csrf=csrf_token(), error=error,
+        me=g.user["name"], csrf=csrf_token(), error=error, info=info,
         vals=vals or {"name": "", "role": "user"}), (400 if error else 200)
 
 
@@ -835,6 +837,16 @@ def user_reset(name):
     _target(name)
     if name == g.user["name"]:
         return _users_page('Das eigene Passwort bitte unter „Passwort aendern" setzen.')
+    art = request.form.get("art")
+    if art == "wechsel":
+        # Das bisherige Passwort gilt fuer genau einen Login weiter; danach
+        # sperrt login_required alles ausser dem Passwortsetzen. Eine laufende
+        # Sitzung landet beim naechsten Klick ebenfalls dort.
+        user_event("must_change", name, must_change=True)
+        return _users_page(info="%s muss beim naechsten Login ein neues "
+                                "Passwort setzen." % name)
+    if art != "einmal":
+        abort(400)
     temp = einmal_passwort()
     # Neuer Hash = alte Sitzungen des Benutzers passen nicht mehr (_pw_marker).
     user_event("password", name, digest=hash_password(temp), must_change=True)
@@ -1111,12 +1123,12 @@ PASSWORT_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
 <title>Passwort aendern</title><style>""" + CSS + """</style>
 <h1>{% if zwang %}Eigenes Passwort setzen{% else %}Passwort aendern{% endif %}</h1>
-{% if zwang %}<p class=muted>Du hast dich mit einem Einmal-Passwort angemeldet.
-Bevor es weitergeht, setze bitte ein eigenes.</p>{% endif %}
+{% if zwang %}<p class=muted>Bevor es weitergeht, setze bitte ein neues Passwort.
+Ein Admin hat den Wechsel verlangt oder dir ein Einmal-Passwort gegeben.</p>{% endif %}
 {% if error %}<p class=err>{{ error }}</p>{% endif %}
 <form method=post class=card>
   <input type=hidden name=csrf value="{{ csrf }}">
-  <p><label>{% if zwang %}Einmal-Passwort{% else %}Bisheriges Passwort{% endif %}<br>
+  <p><label>Bisheriges Passwort{% if zwang %} bzw. Einmal-Passwort{% endif %}<br>
     <input name=alt type=password autocomplete=current-password></label></p>
   <p><label>Neues Passwort (mindestens {{ pw_min }} Zeichen)<br>
     <input name=neu type=password autocomplete=new-password minlength="{{ pw_min }}"></label></p>
@@ -1135,9 +1147,13 @@ USERS_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
 <title>Benutzer verwalten</title><style>""" + CSS + """</style>
 <h1>Benutzer verwalten</h1>
-<p class=muted>Passwoerter sind nirgends einsehbar. Beim Anlegen und Zuruecksetzen
-entsteht ein Einmal-Passwort, das der Benutzer beim ersten Login ersetzen muss.</p>
+<p class=muted>Passwoerter sind nirgends einsehbar. Beim Zuruecksetzen gibt es
+zwei Wege: <b>Wechsel verlangen</b> - der Benutzer meldet sich mit seinem
+bisherigen Passwort an und muss sofort ein neues setzen. <b>Einmal-Passwort</b> -
+das bisherige Passwort gilt sofort nicht mehr, etwa wenn es vergessen oder
+bekannt geworden ist.</p>
 {% if error %}<p class=err>{{ error }}</p>{% endif %}
+{% if info %}<p class=card>{{ info }}</p>{% endif %}
 <div class=card>
 <table>
   <tr><th>Benutzer</th><th>Rolle</th><th>Status</th><th></th></tr>
@@ -1151,7 +1167,8 @@ entsteht ein Einmal-Passwort, das der Benutzer beim ersten Login ersetzen muss.<
       {% if name != me %}
       <form method=post action="{{ url_for('user_reset', name=name) }}">
         <input type=hidden name=csrf value="{{ csrf }}">
-        <button class="ghost small" type=submit>Passwort zuruecksetzen</button></form>
+        <button class="ghost small" type=submit name=art value=wechsel>Wechsel verlangen</button>
+        <button class="ghost small" type=submit name=art value=einmal>Einmal-Passwort</button></form>
       {% endif %}
       <form method=post action="{{ url_for('user_role', name=name) }}">
         <input type=hidden name=csrf value="{{ csrf }}">
