@@ -6,7 +6,8 @@ welche Fehler schon einmal auftraten — damit niemand zweimal danach sucht.
 
 Vorgeschichte: Der Einzelauftrag SAII Tag 4/5 wurde am 19.09.2026 in einer
 Sitzung mit Claude Code umgesetzt und abgegeben. Dieses Repo ist der saubere
-Neustart als **Gruppenarbeit zu dritt**, mit der Anwendung als Fundament.
+Neustart als Gruppenarbeit von **Team Brandstifter** — Arno Egli, Luca Glogger
+und Kiril Rothacher — mit der Anwendung als Fundament.
 
 ---
 

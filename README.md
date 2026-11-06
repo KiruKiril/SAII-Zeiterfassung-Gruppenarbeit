@@ -1,6 +1,8 @@
-# SAII Zeiterfassung — Gruppenarbeit
+# SAII Zeiterfassung — Team Brandstifter
 
-**Klasse 26A · Gruppe 3** · Zeiterfassung auf Kubernetes, Zielumgebung Homeserver mit k3s
+**Team Brandstifter · Klasse 26A**
+Arno Egli · Luca Glogger · Kiril Rothacher
+Zeiterfassung auf Kubernetes, Zielumgebung Homeserver mit k3s
 
 ![Netzwerkplan](docs/bilder/00-netzwerkplan.jpg)
 
@@ -19,6 +21,7 @@ claude          # CLAUDE.md wird automatisch geladen
 | [`CLAUDE.md`](CLAUDE.md) | Kontext für eine neue Chat-Sitzung — **zuerst** |
 | [`docs/CHAT_EXPORT.md`](docs/CHAT_EXPORT.md) | Wie das Projekt entstand, Entscheidungen und bekannte Fehler |
 | [`docs/Ablauf_Arbeitspakete.md`](docs/Ablauf_Arbeitspakete.md) | Arbeitspakete und Stand |
+| [`Brandstifter_26A_SAII_AblaufProjekt.docx`](Brandstifter_26A_SAII_AblaufProjekt.docx) | Abgabe zur Kurzplanung |
 | [`docs/Netzwerkplan.svg`](docs/Netzwerkplan.svg) | Netzwerkplan |
 
 ---

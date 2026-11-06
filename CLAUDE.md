@@ -1,4 +1,4 @@
-# Kontext für Claude Code — SAII Zeiterfassung, Gruppenarbeit
+# Kontext für Claude Code — SAII Zeiterfassung, Team Brandstifter
 
 Diese Datei wird beim Öffnen des Repos automatisch geladen und bringt jede
 neue Sitzung auf denselben Stand.
@@ -10,7 +10,9 @@ im Rumpf — nicht nur *was*, sondern *warum*.
 
 ## Das Projekt
 
-Gruppenarbeit zu dritt, Klasse 26A, Modul SAII. Eine Zeiterfassung auf
+Gruppenarbeit zu dritt, Klasse 26A, Modul SAII.
+Team **Brandstifter**: Arno Egli (ArnoEgli), Luca Glogger (lucaglogger),
+Kiril Rothacher (KiruKiril). Eine Zeiterfassung auf
 Kubernetes, die Arbeitszeiten behält, wenn Kubernetes den Pod ersetzt.
 Zielumgebung ist ein **Homeserver mit k3s**.
 
