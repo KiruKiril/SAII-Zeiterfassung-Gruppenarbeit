@@ -15,7 +15,7 @@ replicas:
 images:
   - name: zeiterfassung
     newName: ghcr.io/kirukiril/zeiterfassung
-    newTag: "1.2"
+    newTag: "1.3"
 patches:
   - path: deployment-prod.yaml
     target:
