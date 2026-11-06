@@ -44,11 +44,16 @@ Passwörter stehen nirgends im Klartext, auch nicht in `docker-compose.yml` —
 dort liegen nur PBKDF2-Hashes. Echte Secrets erzeugt `k8s/make-secret.sh`
 zur Laufzeit im Cluster.
 
+Das Secret enthält nur die **Start-Benutzer**. Alle weiteren legen Admins in
+der App unter `/admin/benutzer` an; dort werden auch Passwörter zurückgesetzt,
+Rollen geändert und Benutzer deaktiviert. Diese Änderungen liegen append-only
+in `/data/users.jsonl` und haben Vorrang vor dem Secret.
+
 ## Starten
 
 ```bash
 docker compose up --build           # schnell, http://localhost:8080
-python3 app/test_app.py             # 128 Tests, müssen alle grün sein
+python3 app/test_app.py             # 186 Tests, müssen alle grün sein
 ```
 
 Auf dem Homeserver (k3s):
@@ -69,6 +74,10 @@ kubectl apply -k k8s/overlays/prod
 | Kein JavaScript | CSP ohne `unsafe-inline`; Bestätigungen laufen serverseitig |
 | `Cache-Control: no-store` | sonst zeigt der Zurück-Knopf veraltete Schaltflächen → 409 |
 | 3 Replicas trotz RWO | Kursvorgabe; trägt auf einem Einzelknoten, auf mehreren nicht |
+| Benutzer werden bei jeder Anfrage aus der Datei gelesen | Drei Pods teilen `users.jsonl`; ein Cache in einem Pod kennt Benutzer nicht, die ein anderer angelegt hat |
+| Admins vergeben nur Einmal-Passwörter | Kein Admin kennt ein echtes Passwort; beim ersten Login muss ein eigenes gesetzt werden |
+| Passwort-Reset beendet Sitzungen | Die Sitzung trägt eine Prüfsumme des Hashes; nach einem Reset passt sie nicht mehr |
+| Notfall ohne Admin | `users.jsonl` umbenennen → es gelten wieder nur die Benutzer aus dem Secret |
 
 Eine ausführlichere Fassung mit den aufgetretenen Fehlern steht in
 `docs/CHAT_EXPORT.md`.

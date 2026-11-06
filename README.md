@@ -41,7 +41,7 @@ docker compose up --build      # http://localhost:8080
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r app/requirements.txt
-.venv/bin/python app/test_app.py      # 128 Tests
+.venv/bin/python app/test_app.py      # 186 Tests
 ```
 
 ## Auf dem Homeserver (k3s)
@@ -57,6 +57,9 @@ docker push ghcr.io/kirukiril/zeiterfassung:1.0
 kubectl apply -k k8s/overlays/prod
 kubectl -n ze-prod rollout status deploy/zeiterfassung
 ```
+
+Das Secret legt nur die Start-Benutzer an. Weitere Benutzer, Passwort-Resets,
+Rollen und Deaktivierungen verwalten Admins in der App unter **Benutzer verwalten**.
 
 Der Ingress-Host in `k8s/overlays/prod/ingress.yaml` ist noch ein Platzhalter
 (`zeiterfassung.homeserver.local`) und muss angepasst werden.

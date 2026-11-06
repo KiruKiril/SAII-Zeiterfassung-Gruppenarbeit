@@ -16,11 +16,12 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from functools import wraps
 
-from flask import (Flask, Response, abort, redirect, render_template_string,
+from flask import (Flask, Response, abort, g, redirect, render_template_string,
                    request, session, url_for)
 
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
 DATA_FILE = os.path.join(DATA_DIR, "times.jsonl")
+USERS_FILE = os.path.join(DATA_DIR, "users.jsonl")
 
 # Gespeichert wird immer UTC; angezeigt und eingegeben wird Ortszeit.
 TZ = ZoneInfo(os.environ.get("ZE_TZ", "Europe/Zurich"))
@@ -37,7 +38,10 @@ LABELS = {"EIN": "Einstempeln", "PAUSE": "Pause", "ZURUECK": "Zurueck",
 STATUS_TEXT = {"AUS": "ausgestempelt", "EIN": "arbeitet", "PAUSE": "in Pause"}
 
 USER_RE = re.compile(r"^[a-z0-9_.-]{2,32}$")
+ROLES = ("user", "admin")
 NOTE_MAX = 200
+PW_MIN = 8
+PW_ITER = 240_000
 
 app = Flask(__name__)
 
@@ -63,13 +67,15 @@ def _parse_users(raw):
         if len(parts) != 3:
             continue
         name, digest, role = parts
-        if USER_RE.match(name) and role in ("user", "admin"):
+        if USER_RE.match(name) and role in ROLES:
             users[name] = {"digest": digest, "role": role}
     return users
 
 
 app.secret_key = _load_secret_key()
-USERS = _parse_users(os.environ.get("ZE_USERS", ""))
+# Start-Benutzer aus dem Secret. Was Admins in der App aendern, liegt in
+# users.jsonl und wird beim Lesen darueber gelegt (siehe load_users).
+SEED_USERS = _parse_users(os.environ.get("ZE_USERS", ""))
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Strict",
@@ -92,13 +98,30 @@ def verify_password(digest, password):
     return hmac.compare_digest(calc, expected)
 
 
+def hash_password(password):
+    """Gleiches Format wie hashpw.py, damit Secret und App sich verstehen."""
+    salt = os.urandom(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, PW_ITER).hex()
+    return f"pbkdf2_sha256${PW_ITER}${salt.hex()}${digest}"
+
+
+def _pw_marker(digest):
+    """Steht in der Sitzung. Aendert sich das Passwort, passt er nicht mehr
+    und alte Anmeldungen sind ungueltig - ohne den Hash ins Cookie zu legen."""
+    return hashlib.sha256(digest.encode()).hexdigest()[:16]
+
+
+def einmal_passwort():
+    return secrets.token_urlsafe(9)
+
+
 # --------------------------------------------------------------------------
 # Persistenz - append-only, mit Lock und fsync, damit ein Pod-Kill nichts frisst.
 # --------------------------------------------------------------------------
-def append_entry(entry):
-    os.makedirs(DATA_DIR, exist_ok=True)
+def _append(path, entry):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     line = json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n"
-    with open(DATA_FILE, "a", encoding="utf-8") as fh:
+    with open(path, "a", encoding="utf-8") as fh:
         fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
         try:
             fh.write(line)
@@ -108,12 +131,20 @@ def append_entry(entry):
             fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
+def append_entry(entry):
+    _append(DATA_FILE, entry)
+
+
 def read_raw():
     """Alle Zeilen des Logs in Schreibreihenfolge - inklusive Korrekturen."""
-    if not os.path.exists(DATA_FILE):
+    return _read_jsonl(DATA_FILE)
+
+
+def _read_jsonl(path):
+    if not os.path.exists(path):
         return []
     out = []
-    with open(DATA_FILE, "r", encoding="utf-8") as fh:
+    with open(path, "r", encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if not line:
@@ -123,6 +154,38 @@ def read_raw():
             except json.JSONDecodeError:
                 continue  # beschaedigte Zeile ueberspringen, nie crashen
     return out
+
+
+def load_users():
+    """Benutzer wie bei den Zeiten: nichts wird ueberschrieben, Aenderungen
+    werden angehaengt und beim Lesen angewendet. Gelesen wird bei jeder
+    Anfrage, weil mehrere Pods dieselbe Datei teilen - ein Cache in einem Pod
+    wuesste nichts von einem Benutzer, den ein anderer Pod angelegt hat."""
+    users = {n: dict(r, active=True, must_change=False)
+             for n, r in SEED_USERS.items()}
+    for rec in _read_jsonl(USERS_FILE):
+        name, kind = rec.get("user") or "", rec.get("type")
+        if kind == "create":
+            if USER_RE.match(name) and rec.get("role") in ROLES:
+                users[name] = {"digest": rec.get("digest", ""), "role": rec["role"],
+                               "active": True, "must_change": bool(rec.get("must_change"))}
+            continue
+        u = users.get(name)
+        if u is None:
+            continue
+        if kind == "password":
+            u["digest"] = rec.get("digest", "")
+            u["must_change"] = bool(rec.get("must_change"))
+        elif kind == "role" and rec.get("role") in ROLES:
+            u["role"] = rec["role"]
+        elif kind == "active":
+            u["active"] = bool(rec.get("active"))
+    return users
+
+
+def user_event(kind, name, **fields):
+    _append(USERS_FILE, dict(fields, type=kind, user=name, by=session.get("user"),
+                             at=datetime.now(timezone.utc).isoformat()))
 
 
 def _legacy_id(rec):
@@ -218,7 +281,7 @@ def apply_filters(entries, f):
 
 
 def known_users(entries):
-    return sorted(set(USERS) | {e.get("user") for e in entries if e.get("user")})
+    return sorted(set(load_users()) | {e.get("user") for e in entries if e.get("user")})
 
 
 def to_local(iso):
@@ -333,12 +396,27 @@ def csrf_token():
     return session["csrf"]
 
 
+def current_user():
+    """Benutzer der Sitzung - nur solange er aktiv ist und sein Passwort seit
+    der Anmeldung nicht geaendert oder zurueckgesetzt wurde. Die Rolle kommt
+    jedes Mal frisch aus der Benutzerliste, nicht aus dem Cookie."""
+    name = session.get("user")
+    rec = load_users().get(name) if name else None
+    if not rec or not rec["active"] or session.get("pw") != _pw_marker(rec["digest"]):
+        return None
+    return dict(rec, name=name)
+
+
 def login_required(fn):
     @wraps(fn)
     def wrapper(*a, **kw):
-        if session.get("user") not in USERS:
+        g.user = current_user()
+        if g.user is None:
             session.clear()
             return redirect(url_for("login"))
+        # Mit einem Einmal-Passwort geht es erst weiter, wenn ein eigenes gesetzt ist.
+        if g.user["must_change"] and request.endpoint not in ("passwort", "logout"):
+            return redirect(url_for("passwort"))
         return fn(*a, **kw)
     return wrapper
 
@@ -378,7 +456,7 @@ def freundlicher_fehler(err):
     """Nie eine nackte Fehlerseite: immer erklaeren und einen Rueckweg zeigen."""
     titel, text = FEHLERTEXTE.get(
         err.code, ("Etwas ist schiefgelaufen", "Bitte versuche es noch einmal."))
-    ziel = url_for("index") if session.get("user") in USERS else url_for("login")
+    ziel = url_for("index") if current_user() else url_for("login")
     return render_template_string(
         FEHLER_HTML, titel=titel, text=text, ziel=ziel, code=err.code), err.code
 
@@ -448,13 +526,14 @@ def login():
                 LOGIN_HTML, error="Zu viele Versuche. Bitte kurz warten."), 429
         name = (request.form.get("user") or "").strip().lower()
         password = request.form.get("password") or ""
-        record = USERS.get(name)
-        if record and USER_RE.match(name) and verify_password(record["digest"], password):
+        record = load_users().get(name)
+        if (record and record["active"] and USER_RE.match(name)
+                and verify_password(record["digest"], password)):
             session.clear()
             session["user"] = name
-            session["role"] = record["role"]
+            session["pw"] = _pw_marker(record["digest"])
             csrf_token()
-            return redirect(url_for("index"))
+            return redirect(url_for("passwort" if record["must_change"] else "index"))
         note_failure(ip)
         error = "Login fehlgeschlagen."  # keine Auskunft ob User existiert
     return render_template_string(LOGIN_HTML, error=error), (401 if error else 200)
@@ -471,8 +550,8 @@ def logout():
 @app.get("/")
 @login_required
 def index():
-    user = session["user"]
-    role = session.get("role", "user")
+    user = g.user["name"]
+    role = g.user["role"]
     status = current_status(user)
     secs = worked_seconds_today(user)
     return render_template_string(
@@ -508,10 +587,37 @@ def stempeln():
     return redirect(url_for("index"))
 
 
+@app.route("/passwort", methods=["GET", "POST"])
+@login_required
+def passwort():
+    """Eigenes Passwort setzen. Nach einem Einmal-Passwort ist das Pflicht."""
+    error = None
+    if request.method == "POST":
+        check_csrf()
+        alt = request.form.get("alt") or ""
+        neu = request.form.get("neu") or ""
+        if not verify_password(g.user["digest"], alt):
+            error = "Das bisherige Passwort stimmt nicht."
+        elif len(neu) < PW_MIN:
+            error = "Das neue Passwort braucht mindestens %d Zeichen." % PW_MIN
+        elif neu != (request.form.get("neu2") or ""):
+            error = "Die beiden neuen Passwoerter stimmen nicht ueberein."
+        elif neu == alt:
+            error = "Das neue Passwort muss sich vom bisherigen unterscheiden."
+        else:
+            digest = hash_password(neu)
+            user_event("password", g.user["name"], digest=digest, must_change=False)
+            session["pw"] = _pw_marker(digest)  # diese Sitzung bleibt gueltig
+            return redirect(url_for("index"))
+    return render_template_string(
+        PASSWORT_HTML, error=error, zwang=g.user["must_change"], pw_min=PW_MIN,
+        csrf=csrf_token()), (400 if error else 200)
+
+
 def admin_required(fn):
     @wraps(fn)
     def wrapper(*a, **kw):
-        if session.get("role") != "admin":
+        if g.user["role"] != "admin":
             abort(403)  # RBAC: nur Rolle admin sieht und aendert fremde Daten
         return fn(*a, **kw)
     return wrapper
@@ -670,6 +776,104 @@ def delete_entry(entry_id):
 
 
 # --------------------------------------------------------------------------
+# Benutzerverwaltung - Passwoerter sieht nie jemand ausser ihrem Besitzer.
+# Ein Admin vergibt nur Einmal-Passwoerter, die beim ersten Login ersetzt
+# werden muessen.
+# --------------------------------------------------------------------------
+def _users_page(error=None, vals=None):
+    return render_template_string(
+        USERS_HTML, users=sorted(load_users().items()), roles=ROLES,
+        me=g.user["name"], csrf=csrf_token(), error=error,
+        vals=vals or {"name": "", "role": "user"}), (400 if error else 200)
+
+
+def _target(name):
+    users = load_users()
+    if name not in users:
+        abort(404)
+    return users
+
+
+def _admin_bleibt(users, ohne):
+    """Ohne aktiven Admin liesse sich die App nur noch ueber den Cluster retten."""
+    return any(n != ohne and u["role"] == "admin" and u["active"]
+               for n, u in users.items())
+
+
+@app.get("/admin/benutzer")
+@login_required
+@admin_required
+def users_view():
+    return _users_page()
+
+
+@app.post("/admin/benutzer")
+@login_required
+@admin_required
+def user_create():
+    check_csrf()
+    vals = {"name": (request.form.get("name") or "").strip().lower(),
+            "role": request.form.get("role") or ""}
+    if vals["role"] not in ROLES:
+        abort(400)
+    if not USER_RE.match(vals["name"]):
+        return _users_page("Name: 2 bis 32 Zeichen, nur a-z, 0-9, Punkt, "
+                           "Bindestrich und Unterstrich.", vals)
+    if vals["name"] in load_users():
+        return _users_page("Diesen Benutzer gibt es schon.", vals)
+    temp = einmal_passwort()
+    user_event("create", vals["name"], role=vals["role"],
+               digest=hash_password(temp), must_change=True)
+    return render_template_string(TEMP_PW_HTML, name=vals["name"], temp=temp, neu=True)
+
+
+@app.post("/admin/benutzer/<name>/reset")
+@login_required
+@admin_required
+def user_reset(name):
+    check_csrf()
+    _target(name)
+    if name == g.user["name"]:
+        return _users_page('Das eigene Passwort bitte unter „Passwort aendern" setzen.')
+    temp = einmal_passwort()
+    # Neuer Hash = alte Sitzungen des Benutzers passen nicht mehr (_pw_marker).
+    user_event("password", name, digest=hash_password(temp), must_change=True)
+    return render_template_string(TEMP_PW_HTML, name=name, temp=temp, neu=False)
+
+
+@app.post("/admin/benutzer/<name>/rolle")
+@login_required
+@admin_required
+def user_role(name):
+    check_csrf()
+    users = _target(name)
+    role = request.form.get("role") or ""
+    if role not in ROLES:
+        abort(400)
+    if role == "user" and not _admin_bleibt(users, ohne=name):
+        return _users_page("Es muss mindestens ein aktiver Admin bleiben.")
+    if role != users[name]["role"]:
+        user_event("role", name, role=role)
+    # Wer sich selbst zum user macht, hat hier nichts mehr zu suchen.
+    return redirect(url_for("index" if name == g.user["name"] and role == "user"
+                            else "users_view"))
+
+
+@app.post("/admin/benutzer/<name>/aktiv")
+@login_required
+@admin_required
+def user_active(name):
+    check_csrf()
+    users = _target(name)
+    aktiv = request.form.get("aktiv") == "1"
+    if not aktiv and name == g.user["name"]:
+        return _users_page("Du kannst dich nicht selbst deaktivieren.")
+    if aktiv != users[name]["active"]:
+        user_event("active", name, active=aktiv)
+    return redirect(url_for("users_view"))
+
+
+# --------------------------------------------------------------------------
 # Templates (inline, damit das Image ein einziges File bleibt)
 # --------------------------------------------------------------------------
 CSS = """
@@ -753,7 +957,10 @@ INDEX_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
   {% endfor %}</table>
   {% else %}<p class=muted>Noch keine Eintraege.</p>{% endif %}
 </div>
-{% if role == 'admin' %}<p><a href="{{ url_for('admin') }}">Alle Mitarbeitenden ansehen</a></p>{% endif %}
+<p class=row>
+  {% if role == 'admin' %}<a href="{{ url_for('admin') }}">Alle Mitarbeitenden ansehen</a> &middot;
+  <a href="{{ url_for('users_view') }}">Benutzer verwalten</a> &middot;{% endif %}
+  <a href="{{ url_for('passwort') }}">Passwort aendern</a></p>
 </html>"""
 
 ADMIN_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
@@ -792,7 +999,8 @@ werden protokolliert, nicht ueberschrieben.</p>
   </p>
 </div>
 
-<p><a class=btn href="{{ url_for('new_form', **f) }}">Eintrag nachtragen</a></p>
+<p class=row><a class=btn href="{{ url_for('new_form', **f) }}">Eintrag nachtragen</a>
+  <a class="btn ghost" href="{{ url_for('users_view') }}">Benutzer verwalten</a></p>
 
 <div class=card>
 {% if entries %}
@@ -898,6 +1106,101 @@ EDIT_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 </form>
 <p class=muted>Die Aenderung wird als Korrektur angehaengt. Der urspruengliche
 Eintrag bleibt im Protokoll erhalten.</p></html>"""
+
+PASSWORT_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+<link rel=icon href=/favicon.ico>
+<title>Passwort aendern</title><style>""" + CSS + """</style>
+<h1>{% if zwang %}Eigenes Passwort setzen{% else %}Passwort aendern{% endif %}</h1>
+{% if zwang %}<p class=muted>Du hast dich mit einem Einmal-Passwort angemeldet.
+Bevor es weitergeht, setze bitte ein eigenes.</p>{% endif %}
+{% if error %}<p class=err>{{ error }}</p>{% endif %}
+<form method=post class=card>
+  <input type=hidden name=csrf value="{{ csrf }}">
+  <p><label>{% if zwang %}Einmal-Passwort{% else %}Bisheriges Passwort{% endif %}<br>
+    <input name=alt type=password autocomplete=current-password></label></p>
+  <p><label>Neues Passwort (mindestens {{ pw_min }} Zeichen)<br>
+    <input name=neu type=password autocomplete=new-password minlength="{{ pw_min }}"></label></p>
+  <p><label>Neues Passwort wiederholen<br>
+    <input name=neu2 type=password autocomplete=new-password minlength="{{ pw_min }}"></label></p>
+  <button type=submit>Passwort speichern</button>
+</form>
+{% if zwang %}
+<form method=post action="{{ url_for('logout') }}">
+  <input type=hidden name=csrf value="{{ csrf }}">
+  <button class=ghost type=submit>Abmelden</button></form>
+{% else %}<p><a href="{{ url_for('index') }}">Zurueck</a></p>{% endif %}
+</html>"""
+
+USERS_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+<link rel=icon href=/favicon.ico>
+<title>Benutzer verwalten</title><style>""" + CSS + """</style>
+<h1>Benutzer verwalten</h1>
+<p class=muted>Passwoerter sind nirgends einsehbar. Beim Anlegen und Zuruecksetzen
+entsteht ein Einmal-Passwort, das der Benutzer beim ersten Login ersetzen muss.</p>
+{% if error %}<p class=err>{{ error }}</p>{% endif %}
+<div class=card>
+<table>
+  <tr><th>Benutzer</th><th>Rolle</th><th>Status</th><th></th></tr>
+{% for name, u in users %}
+  <tr>
+    <td>{{ name }}{% if name == me %} <span class=tag>du</span>{% endif %}</td>
+    <td>{{ u.role }}</td>
+    <td>{% if u.active %}aktiv{% else %}deaktiviert{% endif %}
+      {% if u.must_change %}<span class=tag>muss Passwort setzen</span>{% endif %}</td>
+    <td><div class=row>
+      {% if name != me %}
+      <form method=post action="{{ url_for('user_reset', name=name) }}">
+        <input type=hidden name=csrf value="{{ csrf }}">
+        <button class="ghost small" type=submit>Passwort zuruecksetzen</button></form>
+      {% endif %}
+      <form method=post action="{{ url_for('user_role', name=name) }}">
+        <input type=hidden name=csrf value="{{ csrf }}">
+        {% if u.role == 'admin' %}<input type=hidden name=role value=user>
+        <button class="ghost small" type=submit>Zum user machen</button>
+        {% else %}<input type=hidden name=role value=admin>
+        <button class="ghost small" type=submit>Zum admin machen</button>{% endif %}</form>
+      {% if name != me %}
+      <form method=post action="{{ url_for('user_active', name=name) }}">
+        <input type=hidden name=csrf value="{{ csrf }}">
+        {% if u.active %}<input type=hidden name=aktiv value=0>
+        <button class="danger small" type=submit>Deaktivieren</button>
+        {% else %}<input type=hidden name=aktiv value=1>
+        <button class=small type=submit>Aktivieren</button>{% endif %}</form>
+      {% endif %}
+    </div></td>
+  </tr>
+{% endfor %}</table>
+</div>
+<form method=post class=card>
+  <h2 style="font-size:1rem">Neuen Benutzer anlegen</h2>
+  <input type=hidden name=csrf value="{{ csrf }}">
+  <div class=filter>
+    <div><label>Name<input name=name value="{{ vals.name }}" maxlength=32
+      autocomplete=off></label></div>
+    <div><label>Rolle<select name=role>
+      {% for r in roles %}
+      <option value="{{ r }}" {% if vals.role == r %}selected{% endif %}>{{ r }}</option>
+      {% endfor %}
+    </select></label></div>
+    <div><button type=submit>Anlegen</button></div>
+  </div>
+</form>
+<p class=muted>Deaktivierte Benutzer koennen sich nicht mehr anmelden. Ihre
+Stempelungen bleiben erhalten und unter ihrem Namen sichtbar.</p>
+<p><a href="{{ url_for('admin') }}">Zurueck</a></p></html>"""
+
+TEMP_PW_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+<link rel=icon href=/favicon.ico>
+<title>Einmal-Passwort</title><style>""" + CSS + """</style>
+<h1>{% if neu %}Benutzer {{ name }} angelegt{% else %}Passwort von {{ name }} zurueckgesetzt{% endif %}</h1>
+<div class=card>
+  <p>Einmal-Passwort fuer <b>{{ name }}</b>:</p>
+  <p class=status><code id=temp>{{ temp }}</code></p>
+  <p class=muted>Es wird nur jetzt angezeigt und nirgends im Klartext gespeichert.
+  Gib es {{ name }} weiter; beim ersten Login muss ein eigenes Passwort gesetzt
+  werden.{% if not neu %} Bestehende Anmeldungen von {{ name }} sind beendet.{% endif %}</p>
+</div>
+<p><a class=btn href="{{ url_for('users_view') }}">Zurueck zur Benutzerliste</a></p></html>"""
 
 
 if __name__ == "__main__":

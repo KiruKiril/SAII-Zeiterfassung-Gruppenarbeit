@@ -360,5 +360,159 @@ r = A.app.test_client().get("/favicon.ico")
 ok("Favicon wird ausgeliefert (keine 404 im Log)",
    r.status_code == 200 and r.mimetype == "image/svg+xml")
 
+
+# =========================================================================
+#  Benutzerverwaltung
+# =========================================================================
+print("\n--- Benutzerverwaltung ---")
+
+def temp_aus(resp):
+    m = _re.search(r'<code id=temp>([^<]+)</code>', resp.get_data(as_text=True))
+    return m.group(1) if m else None
+
+def benutzer_tok(cl):
+    return tok_von(cl, "/admin/benutzer")
+
+chef = frisch("chef", "adminpw")
+ct = benutzer_tok(chef)
+ok("admin oeffnet Benutzerverwaltung", chef.get("/admin/benutzer").status_code == 200)
+ok("user kommt nicht an die Benutzerverwaltung", u.get("/admin/benutzer").status_code == 403)
+ok("user darf keinen Benutzer anlegen",
+   u.post("/admin/benutzer", data={"name": "boese", "role": "admin",
+                                   "csrf": tok_von(u)}).status_code == 403)
+
+# --- Anlegen ---------------------------------------------------------------
+ok("Anlegen ohne CSRF -> 403",
+   chef.post("/admin/benutzer", data={"name": "lena", "role": "user"}).status_code == 403)
+r = chef.post("/admin/benutzer", data={"name": "Lena", "role": "user", "csrf": ct})
+temp = temp_aus(r)
+ok("Anlegen zeigt ein Einmal-Passwort", r.status_code == 200 and bool(temp))
+ok("Name wird kleingeschrieben", "lena" in A.load_users())
+ok("neuer Benutzer muss Passwort setzen", A.load_users()["lena"]["must_change"])
+roh = open(A.USERS_FILE).read()
+ok("Einmal-Passwort steht nicht im Klartext in der Datei", temp not in roh)
+ok("Anlegen ist protokolliert", '"by": "chef"' in roh and '"type": "create"' in roh)
+ok("Benutzerliste zeigt das Passwort nicht mehr",
+   temp not in chef.get("/admin/benutzer").get_data(as_text=True))
+ok("doppelter Name -> 400",
+   chef.post("/admin/benutzer", data={"name": "lena", "role": "user", "csrf": ct}).status_code == 400)
+ok("ungueltiger Name -> 400",
+   chef.post("/admin/benutzer", data={"name": "a b!", "role": "user", "csrf": ct}).status_code == 400)
+ok("unbekannte Rolle -> 400",
+   chef.post("/admin/benutzer", data={"name": "otto", "role": "gott", "csrf": ct}).status_code == 400)
+ok("neuer Benutzer erscheint beim Nachtragen",
+   '<option value="lena"' in chef.get("/admin/nachtragen").get_data(as_text=True))
+
+# --- Erster Login: eigenes Passwort ist Pflicht ---------------------------
+lena = A.app.test_client()
+r = lena.post("/login", data={"user": "lena", "password": temp})
+ok("Login mit Einmal-Passwort fuehrt zum Passwortsetzen",
+   r.status_code == 302 and r.headers["Location"].endswith("/passwort"))
+ok("Startseite leitet zum Passwortsetzen um",
+   lena.get("/").headers.get("Location", "").endswith("/passwort"))
+lt = tok_von(lena, "/passwort")
+vorher = len(A.read_raw())
+lena.post("/stempeln", data={"action": "EIN", "csrf": lt})
+ok("Stempeln vor dem Passwortsetzen schreibt nichts", len(A.read_raw()) == vorher)
+
+def pw(cl, alt, neu, neu2=None, tok=None):
+    return cl.post("/passwort", data={"alt": alt, "neu": neu,
+                                      "neu2": neu if neu2 is None else neu2,
+                                      "csrf": tok or tok_von(cl, "/passwort")})
+
+ok("falsches Einmal-Passwort -> 400", pw(lena, "falsch", "lenaspasswort").status_code == 400)
+ok("zu kurzes Passwort -> 400", pw(lena, temp, "kurz").status_code == 400)
+ok("ungleiche Wiederholung -> 400",
+   pw(lena, temp, "lenaspasswort", "lenaspasswortX").status_code == 400)
+ok("gleiches Passwort wie vorher -> 400", pw(lena, temp, temp).status_code == 400)
+ok("Passwortsetzen ohne CSRF -> 403",
+   lena.post("/passwort", data={"alt": temp, "neu": "lenaspasswort",
+                                "neu2": "lenaspasswort"}).status_code == 403)
+r = pw(lena, temp, "lenaspasswort")
+ok("eigenes Passwort gesetzt", r.status_code == 302)
+ok("danach normal angemeldet", angemeldet(lena))
+ok("Pflicht ist erfuellt", not A.load_users()["lena"]["must_change"])
+ok("Einmal-Passwort gilt nicht mehr",
+   A.app.test_client().post("/login", data={"user": "lena", "password": temp}).status_code == 401)
+ok("neues Passwort funktioniert",
+   A.app.test_client().post("/login", data={"user": "lena", "password": "lenaspasswort"}).status_code == 302)
+
+# --- Zuruecksetzen durch den Admin ----------------------------------------
+r = chef.post("/admin/benutzer/lena/reset", data={"csrf": ct})
+temp2 = temp_aus(r)
+ok("Zuruecksetzen zeigt neues Einmal-Passwort", bool(temp2) and temp2 != temp)
+ok("Zuruecksetzen beendet die laufende Sitzung", not angemeldet(lena))
+ok("altes Passwort gilt nicht mehr",
+   A.app.test_client().post("/login", data={"user": "lena", "password": "lenaspasswort"}).status_code == 401)
+lena = A.app.test_client()
+ok("Einmal-Passwort fuehrt wieder zum Passwortsetzen",
+   lena.post("/login", data={"user": "lena", "password": temp2}).headers["Location"].endswith("/passwort"))
+ok("Admin sieht das Passwort nirgends",
+   "lenaspasswort" not in open(A.USERS_FILE).read()
+   and temp2 not in chef.get("/admin/benutzer").get_data(as_text=True))
+ok("eigenes Passwort nicht ueber den Reset -> 400",
+   chef.post("/admin/benutzer/chef/reset", data={"csrf": ct}).status_code == 400)
+ok("unbekannter Benutzer -> 404",
+   chef.post("/admin/benutzer/niemand/reset", data={"csrf": ct}).status_code == 404)
+ok("user darf nicht zuruecksetzen",
+   u.post("/admin/benutzer/lena/reset", data={"csrf": tok_von(u)}).status_code == 403)
+pw(lena, temp2, "lenasneues1")
+
+# --- Rollen ----------------------------------------------------------------
+ok("lena ist noch user", lena.get("/admin").status_code == 403)
+chef.post("/admin/benutzer/lena/rolle", data={"role": "admin", "csrf": ct})
+ok("Rolle wirkt sofort, ohne neuen Login", lena.get("/admin").status_code == 200)
+chef.post("/admin/benutzer/lena/rolle", data={"role": "user", "csrf": ct})
+ok("Rueckstufung wirkt sofort", lena.get("/admin").status_code == 403)
+ok("unbekannte Rolle beim Aendern -> 400",
+   chef.post("/admin/benutzer/lena/rolle", data={"role": "gott", "csrf": ct}).status_code == 400)
+ok("letzter Admin kann sich nicht zurueckstufen",
+   chef.post("/admin/benutzer/chef/rolle", data={"role": "user", "csrf": ct}).status_code == 400
+   and A.load_users()["chef"]["role"] == "admin")
+
+# --- Deaktivieren ----------------------------------------------------------
+stempel_vorher = len([e for e in A.read_entries() if e["user"] == "lena"])
+lena.post("/stempeln", data={"action": "EIN", "csrf": tok_von(lena)})
+chef.post("/admin/benutzer/lena/aktiv", data={"aktiv": "0", "csrf": ct})
+ok("Deaktivieren beendet die Sitzung", not angemeldet(lena))
+ok("deaktiviert kein Login",
+   A.app.test_client().post("/login", data={"user": "lena", "password": "lenasneues1"}).status_code == 401)
+ok("Stempelungen bleiben erhalten",
+   len([e for e in A.read_entries() if e["user"] == "lena"]) == stempel_vorher + 1)
+ok("Liste zeigt deaktiviert", "deaktiviert" in chef.get("/admin/benutzer").get_data(as_text=True))
+ok("sich selbst deaktivieren -> 400",
+   chef.post("/admin/benutzer/chef/aktiv", data={"aktiv": "0", "csrf": ct}).status_code == 400)
+chef.post("/admin/benutzer/lena/aktiv", data={"aktiv": "1", "csrf": ct})
+ok("nach Aktivieren wieder Login",
+   A.app.test_client().post("/login", data={"user": "lena", "password": "lenasneues1"}).status_code == 302)
+
+# --- Zweiter Admin: Rueckstufung dann erlaubt ------------------------------
+chef.post("/admin/benutzer/lena/rolle", data={"role": "admin", "csrf": ct})
+r = chef.post("/admin/benutzer/chef/rolle", data={"role": "user", "csrf": ct})
+ok("mit zweitem Admin darf man sich zurueckstufen",
+   r.status_code == 302 and A.load_users()["chef"]["role"] == "user")
+ok("zurueckgestufter landet auf der Startseite", r.headers["Location"].endswith("/"))
+lena_adm = frisch("lena", "lenasneues1")
+lena_adm.post("/admin/benutzer/chef/rolle", data={"role": "admin", "csrf": benutzer_tok(lena_adm)})
+ok("Admin aus dem Secret laesst sich wieder hochstufen", A.load_users()["chef"]["role"] == "admin")
+
+# --- Start-Benutzer aus dem Secret aendern ihr Passwort in der App --------
+k = frisch("kiril", "geheim123")
+ok("Passwort aendern ist fuer jeden erreichbar", k.get("/passwort").status_code == 200)
+ok("Start-Benutzer aendert sein Passwort", pw(k, "geheim123", "kirilsneues1").status_code == 302)
+ok("Sitzung bleibt nach eigener Aenderung gueltig", angemeldet(k))
+ok("altes Secret-Passwort gilt nicht mehr",
+   A.app.test_client().post("/login", data={"user": "kiril", "password": "geheim123"}).status_code == 401)
+
+# --- Neue Seiten halten dieselben Regeln ein -------------------------------
+for pfad, html in {"/admin/benutzer": chef.get("/admin/benutzer").get_data(as_text=True),
+                   "/passwort": k.get("/passwort").get_data(as_text=True)}.items():
+    ok("%s: kein <button> in einem <a>" % pfad, not _re2.search(r"<a[^>]*>\s*<button", html))
+    ok("%s: keine Inline-Skripte (CSP)" % pfad,
+       not _re2.search(r"\son(click|submit|change|load)\s*=", html))
+ok("Einmal-Passwort-Seite wird nicht zwischengespeichert",
+   "no-store" in chef.post("/admin/benutzer", data={"name": "temp1", "role": "user", "csrf": ct})
+   .headers.get("Cache-Control", ""))
+
 print("\n%d Fehler" % len(fails))
 sys.exit(1 if fails else 0)
