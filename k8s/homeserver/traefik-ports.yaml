@@ -1,0 +1,17 @@
+# Nur fuer den Homeserver: Traefik belegt sonst 80/443 auf allen Adressen,
+# auch auf der Tailscale-IP, und faengt dort die Funnel-Verbindungen ab.
+# Auf 8000/8443 bleibt 443 fuer Tailscale frei; der Funnel leitet auf 8443 weiter.
+#   kubectl apply -f k8s/homeserver/traefik-ports.yaml
+#   sudo tailscale funnel --bg https+insecure://localhost:8443
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    ports:
+      web:
+        exposedPort: 8000
+      websecure:
+        exposedPort: 8443
