@@ -1,7 +1,7 @@
 # Ablauf und Arbeitspakete
 
-**Klasse 26A · SAII**
-Kiril Rothacher · Luca Glogger · Arno Egli · Stand 06.11.2026
+**Team Brandstifter · Klasse 26A · SAII**
+Arno Egli · Luca Glogger · Kiril Rothacher · Stand 06.11.2026
 Projekt: Zeiterfassung auf Kubernetes
 Repository: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit
 
