@@ -437,13 +437,36 @@ ok("Einmal-Passwort gilt nicht mehr",
 ok("neues Passwort funktioniert",
    A.app.test_client().post("/login", data={"user": "lena", "password": "lenaspasswort"}).status_code == 302)
 
-# --- Zuruecksetzen durch den Admin ----------------------------------------
-r = chef.post("/admin/benutzer/lena/reset", data={"csrf": ct})
+# --- Zuruecksetzen: Wechsel verlangen, altes Passwort gilt fuer den Login --
+digest_vorher = A.load_users()["lena"]["digest"]
+r = chef.post("/admin/benutzer/lena/reset", data={"art": "wechsel", "csrf": ct})
+ok("Wechsel verlangen bestaetigt auf der Benutzerliste",
+   r.status_code == 200 and "muss beim naechsten Login" in r.get_data(as_text=True))
+ok("Wechsel verlangen zeigt kein Einmal-Passwort", temp_aus(r) is None)
+ok("Passwort selbst bleibt unveraendert", A.load_users()["lena"]["digest"] == digest_vorher)
+ok("Liste markiert die Pflicht",
+   "muss Passwort setzen" in chef.get("/admin/benutzer").get_data(as_text=True))
+ok("laufende Sitzung landet beim naechsten Klick beim Passwortsetzen",
+   lena.get("/").headers.get("Location", "").endswith("/passwort"))
+lena = A.app.test_client()
+r = lena.post("/login", data={"user": "lena", "password": "lenaspasswort"})
+ok("Login mit dem bisherigen Passwort klappt",
+   r.status_code == 302 and r.headers["Location"].endswith("/passwort"))
+vorher = len(A.read_raw())
+lena.post("/stempeln", data={"action": "EIN", "csrf": tok_von(lena, "/passwort")})
+ok("Stempeln vor dem Wechsel schreibt nichts", len(A.read_raw()) == vorher)
+ok("Wechsel mit dem bisherigen Passwort", pw(lena, "lenaspasswort", "lenaswechsel1").status_code == 302)
+ok("danach wieder normal angemeldet", angemeldet(lena) and not A.load_users()["lena"]["must_change"])
+ok("Zuruecksetzen ohne Art -> 400",
+   chef.post("/admin/benutzer/lena/reset", data={"csrf": ct}).status_code == 400)
+
+# --- Zuruecksetzen: Einmal-Passwort, altes Passwort sofort ungueltig ------
+r = chef.post("/admin/benutzer/lena/reset", data={"art": "einmal", "csrf": ct})
 temp2 = temp_aus(r)
 ok("Zuruecksetzen zeigt neues Einmal-Passwort", bool(temp2) and temp2 != temp)
 ok("Zuruecksetzen beendet die laufende Sitzung", not angemeldet(lena))
 ok("altes Passwort gilt nicht mehr",
-   A.app.test_client().post("/login", data={"user": "lena", "password": "lenaspasswort"}).status_code == 401)
+   A.app.test_client().post("/login", data={"user": "lena", "password": "lenaswechsel1"}).status_code == 401)
 lena = A.app.test_client()
 ok("Einmal-Passwort fuehrt wieder zum Passwortsetzen",
    lena.post("/login", data={"user": "lena", "password": temp2}).headers["Location"].endswith("/passwort"))
@@ -451,11 +474,11 @@ ok("Admin sieht das Passwort nirgends",
    "lenaspasswort" not in open(A.USERS_FILE).read()
    and temp2 not in chef.get("/admin/benutzer").get_data(as_text=True))
 ok("eigenes Passwort nicht ueber den Reset -> 400",
-   chef.post("/admin/benutzer/chef/reset", data={"csrf": ct}).status_code == 400)
+   chef.post("/admin/benutzer/chef/reset", data={"art": "einmal", "csrf": ct}).status_code == 400)
 ok("unbekannter Benutzer -> 404",
-   chef.post("/admin/benutzer/niemand/reset", data={"csrf": ct}).status_code == 404)
+   chef.post("/admin/benutzer/niemand/reset", data={"art": "einmal", "csrf": ct}).status_code == 404)
 ok("user darf nicht zuruecksetzen",
-   u.post("/admin/benutzer/lena/reset", data={"csrf": tok_von(u)}).status_code == 403)
+   u.post("/admin/benutzer/lena/reset", data={"art": "wechsel", "csrf": tok_von(u)}).status_code == 403)
 pw(lena, temp2, "lenasneues1")
 
 # --- Rollen ----------------------------------------------------------------

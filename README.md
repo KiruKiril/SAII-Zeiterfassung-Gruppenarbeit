@@ -41,7 +41,7 @@ docker compose up --build      # http://localhost:8080
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r app/requirements.txt
-.venv/bin/python app/test_app.py      # 186 Tests
+.venv/bin/python app/test_app.py      # 196 Tests
 ```
 
 ## Auf dem Homeserver (k3s)
