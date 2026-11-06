@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ze-prod
+resources:
+  - namespace.yaml
+  - ../../base
+  - networkpolicy.yaml
+  - ingress.yaml
+# Kursvorgabe: Prod laeuft mit 3 Replicas.
+# Der PVC ist ReadWriteOnce. Auf einem Einzelknoten funktioniert das, weil
+# RWO mehrere Pods auf demselben Node erlaubt - auf mehreren Nodes nicht.
+replicas:
+  - name: zeiterfassung
+    count: 3
+images:
+  - name: zeiterfassung
+    newName: ghcr.io/kirukiril/zeiterfassung
+    newTag: "1.0"
+patches:
+  - path: deployment-prod.yaml
+    target:
+      kind: Deployment
+      name: zeiterfassung
