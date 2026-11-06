@@ -1,6 +1,7 @@
 # SAII Zeiterfassung — Gruppenarbeit
 
-**Klasse 26A · Gruppe 3** · Zeiterfassung auf Kubernetes, Zielumgebung Homeserver mit k3s
+**Klasse 26A** · Kiril Rothacher · Luca Glogger · Arno Egli
+Zeiterfassung auf Kubernetes, Zielumgebung Homeserver mit k3s
 
 ![Netzwerkplan](docs/bilder/00-netzwerkplan.jpg)
 

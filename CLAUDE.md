@@ -10,7 +10,8 @@ im Rumpf — nicht nur *was*, sondern *warum*.
 
 ## Das Projekt
 
-Gruppenarbeit zu dritt, Klasse 26A, Modul SAII. Eine Zeiterfassung auf
+Gruppenarbeit zu dritt, Klasse 26A, Modul SAII.
+Team: Kiril Rothacher (KiruKiril), Luca Glogger (lucaglogger), Arno Egli (ArnoEgli). Eine Zeiterfassung auf
 Kubernetes, die Arbeitszeiten behält, wenn Kubernetes den Pod ersetzt.
 Zielumgebung ist ein **Homeserver mit k3s**.
 
