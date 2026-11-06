@@ -16,8 +16,8 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from functools import wraps
 
-from flask import (Flask, Response, abort, g, redirect, render_template_string,
-                   request, session, url_for)
+from flask import (Flask, Response, abort, flash, g, redirect,
+                   render_template_string, request, session, url_for)
 
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
 DATA_FILE = os.path.join(DATA_DIR, "times.jsonl")
@@ -416,9 +416,9 @@ def login_required(fn):
         if g.user is None:
             session.clear()
             return redirect(url_for("login"))
-        # Mit einem Einmal-Passwort geht es erst weiter, wenn ein eigenes gesetzt ist.
-        if g.user["must_change"] and request.endpoint not in ("passwort", "logout"):
-            return redirect(url_for("passwort"))
+        # Steht ein Passwortwechsel aus, geht es erst weiter, wenn er erledigt ist.
+        if g.user["must_change"] and request.endpoint not in ("passwort_neu", "logout"):
+            return redirect(url_for("passwort_neu"))
         return fn(*a, **kw)
     return wrapper
 
@@ -520,6 +520,10 @@ def ready():
 # --------------------------------------------------------------------------
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    # Wer angemeldet ist und per Zurueck auf dem Login landet, bekommt kein
+    # Formular, sondern die Seite, auf die er gehoert.
+    if request.method == "GET" and current_user():
+        return redirect(url_for("index"))
     error = None
     if request.method == "POST":
         ip = request.remote_addr or "unknown"
@@ -535,7 +539,7 @@ def login():
             session["user"] = name
             session["pw"] = _pw_marker(record["digest"])
             csrf_token()
-            return redirect(url_for("passwort" if record["must_change"] else "index"))
+            return redirect(url_for("passwort_neu" if record["must_change"] else "index"))
         note_failure(ip)
         error = "Login fehlgeschlagen."  # keine Auskunft ob User existiert
     return render_template_string(LOGIN_HTML, error=error), (401 if error else 200)
@@ -592,7 +596,22 @@ def stempeln():
 @app.route("/passwort", methods=["GET", "POST"])
 @login_required
 def passwort():
-    """Eigenes Passwort setzen. Nach einem Einmal-Passwort ist das Pflicht."""
+    """Freiwillig das eigene Passwort aendern."""
+    return _passwort_formular(zwang=False)
+
+
+@app.route("/passwort/neu", methods=["GET", "POST"])
+@login_required
+def passwort_neu():
+    """Pflicht-Wechsel nach Reset oder Einmal-Passwort. Die Seite gibt es nur,
+    solange der Wechsel aussteht - danach fuehrt auch der Zurueck-Knopf
+    nicht mehr hierher, sondern zur Startseite."""
+    if not g.user["must_change"]:
+        return redirect(url_for("index"))
+    return _passwort_formular(zwang=True)
+
+
+def _passwort_formular(zwang):
     error = None
     if request.method == "POST":
         check_csrf()
@@ -610,9 +629,10 @@ def passwort():
             digest = hash_password(neu)
             user_event("password", g.user["name"], digest=digest, must_change=False)
             session["pw"] = _pw_marker(digest)  # diese Sitzung bleibt gueltig
+            flash("Passwort gespeichert.", "info")
             return redirect(url_for("index"))
     return render_template_string(
-        PASSWORT_HTML, error=error, zwang=g.user["must_change"], pw_min=PW_MIN,
+        PASSWORT_HTML, error=error, zwang=zwang, pw_min=PW_MIN,
         csrf=csrf_token()), (400 if error else 200)
 
 
@@ -782,11 +802,26 @@ def delete_entry(entry_id):
 # Ein Admin vergibt hoechstens Einmal-Passwoerter, die beim naechsten Login
 # ersetzt werden muessen.
 # --------------------------------------------------------------------------
-def _users_page(error=None, vals=None, info=None):
+def _users_page(error=None, vals=None):
     return render_template_string(
         USERS_HTML, users=sorted(load_users().items()), roles=ROLES,
-        me=g.user["name"], csrf=csrf_token(), error=error, info=info,
+        me=g.user["name"], csrf=csrf_token(), error=error,
         vals=vals or {"name": "", "role": "user"}), (400 if error else 200)
+
+
+def _zur_liste(text, kategorie="info"):
+    """Jede Aktion endet mit einer Umleitung (Post/Redirect/Get). Neu laden
+    oder Zurueck schickt das Formular dadurch nie ein zweites Mal ab."""
+    flash(text, kategorie)
+    return redirect(url_for("users_view"))
+
+
+def _einmal_zeigen(name, temp, neu):
+    """Das Einmal-Passwort reist im signierten, HttpOnly-Sitzungscookie des
+    Admins zur Anzeigeseite und wird dort sofort entfernt. Neu laden erzeugt
+    so kein weiteres Passwort, und Zurueck zeigt das alte nicht noch einmal."""
+    session["einmal"] = {"name": name, "temp": temp, "neu": neu}
+    return redirect(url_for("einmal_anzeige"))
 
 
 def _target(name):
@@ -809,6 +844,17 @@ def users_view():
     return _users_page()
 
 
+@app.get("/admin/benutzer/einmal")
+@login_required
+@admin_required
+def einmal_anzeige():
+    daten = session.pop("einmal", None)
+    if not daten:
+        return _zur_liste("Das Einmal-Passwort wurde bereits angezeigt. "
+                          "Bei Bedarf ein neues erzeugen.")
+    return render_template_string(TEMP_PW_HTML, **daten)
+
+
 @app.post("/admin/benutzer")
 @login_required
 @admin_required
@@ -826,7 +872,7 @@ def user_create():
     temp = einmal_passwort()
     user_event("create", vals["name"], role=vals["role"],
                digest=hash_password(temp), must_change=True)
-    return render_template_string(TEMP_PW_HTML, name=vals["name"], temp=temp, neu=True)
+    return _einmal_zeigen(vals["name"], temp, neu=True)
 
 
 @app.post("/admin/benutzer/<name>/reset")
@@ -836,21 +882,22 @@ def user_reset(name):
     check_csrf()
     _target(name)
     if name == g.user["name"]:
-        return _users_page('Das eigene Passwort bitte unter „Passwort aendern" setzen.')
+        return _zur_liste('Das eigene Passwort bitte unter „Passwort aendern" setzen.',
+                          "error")
     art = request.form.get("art")
     if art == "wechsel":
         # Das bisherige Passwort gilt fuer genau einen Login weiter; danach
         # sperrt login_required alles ausser dem Passwortsetzen. Eine laufende
         # Sitzung landet beim naechsten Klick ebenfalls dort.
         user_event("must_change", name, must_change=True)
-        return _users_page(info="%s muss beim naechsten Login ein neues "
-                                "Passwort setzen." % name)
+        return _zur_liste("%s muss beim naechsten Login ein neues Passwort setzen."
+                          % name)
     if art != "einmal":
         abort(400)
     temp = einmal_passwort()
     # Neuer Hash = alte Sitzungen des Benutzers passen nicht mehr (_pw_marker).
     user_event("password", name, digest=hash_password(temp), must_change=True)
-    return render_template_string(TEMP_PW_HTML, name=name, temp=temp, neu=False)
+    return _einmal_zeigen(name, temp, neu=False)
 
 
 @app.post("/admin/benutzer/<name>/rolle")
@@ -863,7 +910,7 @@ def user_role(name):
     if role not in ROLES:
         abort(400)
     if role == "user" and not _admin_bleibt(users, ohne=name):
-        return _users_page("Es muss mindestens ein aktiver Admin bleiben.")
+        return _zur_liste("Es muss mindestens ein aktiver Admin bleiben.", "error")
     if role != users[name]["role"]:
         user_event("role", name, role=role)
     # Wer sich selbst zum user macht, hat hier nichts mehr zu suchen.
@@ -879,7 +926,7 @@ def user_active(name):
     users = _target(name)
     aktiv = request.form.get("aktiv") == "1"
     if not aktiv and name == g.user["name"]:
-        return _users_page("Du kannst dich nicht selbst deaktivieren.")
+        return _zur_liste("Du kannst dich nicht selbst deaktivieren.", "error")
     if aktiv != users[name]["active"]:
         user_event("active", name, active=aktiv)
     return redirect(url_for("users_view"))
@@ -916,6 +963,10 @@ select{font:inherit;padding:.5rem;border-radius:.4rem;border:1px solid #9ca3af;w
 .count{font-size:.85rem;color:#6b7280;margin:.4rem 0}
 """
 
+# Hinweise aus flash(): ueberleben genau eine Umleitung, danach sind sie weg.
+MELDUNGEN = """{% for kat, text in get_flashed_messages(with_categories=true) %}
+<p class="{{ 'err' if kat == 'error' else 'card' }}">{{ text }}</p>{% endfor %}"""
+
 FEHLER_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
 <title>{{ titel }}</title><style>""" + CSS + """</style>
@@ -940,6 +991,7 @@ LOGIN_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 INDEX_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
 <title>Zeiterfassung</title><style>""" + CSS + """</style>
+""" + MELDUNGEN + """
 <div class=row style="justify-content:space-between">
   <div><h1>Zeiterfassung</h1>
   <p class=muted>{{ user }} ({{ role }}) &middot; heute erfasst: {{ today }}</p></div>
@@ -1153,7 +1205,7 @@ bisherigen Passwort an und muss sofort ein neues setzen. <b>Einmal-Passwort</b> 
 das bisherige Passwort gilt sofort nicht mehr, etwa wenn es vergessen oder
 bekannt geworden ist.</p>
 {% if error %}<p class=err>{{ error }}</p>{% endif %}
-{% if info %}<p class=card>{{ info }}</p>{% endif %}
+""" + MELDUNGEN + """
 <div class=card>
 <table>
   <tr><th>Benutzer</th><th>Rolle</th><th>Status</th><th></th></tr>

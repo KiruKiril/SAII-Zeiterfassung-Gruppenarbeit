@@ -69,6 +69,7 @@ Alle behoben — aber die Ursachen sind lehrreich und können wiederkommen:
 | Zeiten passen nicht zur Uhr | Alles lief in UTC statt Ortszeit (2 h im Sommer) | UTC speichern, Ortszeit anzeigen |
 | Löschen tut nichts | `<button>` in einem `<a>` ist ungültiges HTML; Safari schickte GET statt POST | Niemals interaktive Elemente verschachteln |
 | Keine Rückfrage vor dem Löschen | `onsubmit` wurde von der eigenen CSP blockiert | Bestätigung serverseitig lösen |
+| Nach dem Pflicht-Passwortwechsel führt Zurück wieder auf das Passwortformular, ein weiteres Zurück auf den Login | Die Seiten prüften nicht, ob sie im aktuellen Zustand noch passen; Ergebnisseiten kamen direkt aus einem POST | Jede Seite prüft beim Aufruf, ob sie gerade gilt, sonst Umleitung; nach jedem POST umleiten |
 | „Die ganze App läuft nicht mehr" | Nur der Port-Forward war abgestürzt, die App lief weiter | Zuerst `kubectl get pods` und Logs, dann die App verdächtigen |
 
 Zwei weitere Stolpersteine beim Shell-Umgang, beide durch `$` in den

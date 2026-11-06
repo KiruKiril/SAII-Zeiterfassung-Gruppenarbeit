@@ -54,7 +54,7 @@ in `/data/users.jsonl` und haben Vorrang vor dem Secret.
 
 ```bash
 docker compose up --build           # schnell, http://localhost:8080
-python3 app/test_app.py             # 196 Tests, müssen alle grün sein
+python3 app/test_app.py             # 227 Tests, müssen alle grün sein
 ```
 
 Auf dem Homeserver (k3s):
@@ -78,6 +78,8 @@ kubectl apply -k k8s/overlays/prod
 | Benutzer werden bei jeder Anfrage aus der Datei gelesen | Drei Pods teilen `users.jsonl`; ein Cache in einem Pod kennt Benutzer nicht, die ein anderer angelegt hat |
 | Zurücksetzen auf zwei Wegen | *Wechsel verlangen*: altes Passwort gilt für einen Login, danach Pflicht zum Wechsel. *Einmal-Passwort*: altes gilt sofort nicht mehr, für vergessene oder bekannt gewordene Passwörter. Kein Admin kennt je ein echtes Passwort |
 | Passwort-Reset beendet Sitzungen | Die Sitzung trägt eine Prüfsumme des Hashes; nach einem Reset passt sie nicht mehr |
+| Jede Aktion endet mit einer Umleitung (Post/Redirect/Get) | Neu laden oder Zurück schickt kein Formular doppelt ab; das Einmal-Passwort wird genau einmal angezeigt |
+| Pflicht-Wechsel unter eigener Adresse `/passwort/neu` | Die Seite existiert nur, solange der Wechsel aussteht; Zurück führt danach zur Startseite |
 | Notfall ohne Admin | `users.jsonl` umbenennen → es gelten wieder nur die Benutzer aus dem Secret |
 
 Eine ausführlichere Fassung mit den aufgetretenen Fehlern steht in
