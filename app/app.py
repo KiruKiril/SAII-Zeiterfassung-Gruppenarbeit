@@ -545,6 +545,36 @@ def login():
     return render_template_string(LOGIN_HTML, error=error), (401 if error else 200)
 
 
+THEME_COOKIE = "design"
+
+
+def _theme():
+    """Gewaehltes Erscheinungsbild; ohne Wahl folgt der Browser (auto)."""
+    wert = request.cookies.get(THEME_COOKIE)
+    return wert if wert in ("light", "dark") else "auto"
+
+
+@app.context_processor
+def theme_kontext():
+    return {"theme": _theme()}
+
+
+@app.post("/design")
+def design():
+    """Merkt hell/dunkel in einem eigenen Cookie. Es ueberlebt Login und Logout
+    (dort wird die Sitzung geleert) und braucht keine Anmeldung."""
+    modus = request.form.get("modus")
+    ziel = request.form.get("weiter") or "/"
+    if not ziel.startswith("/") or ziel.startswith("//") or "\\" in ziel:
+        ziel = "/"
+    resp = redirect(ziel)
+    if modus in ("light", "dark"):
+        resp.set_cookie(THEME_COOKIE, modus, max_age=365 * 24 * 3600,
+                        httponly=True, samesite="Strict",
+                        secure=os.environ.get("ZE_ENV") == "prod")
+    return resp
+
+
 @app.post("/logout")
 @login_required
 def logout():
@@ -961,15 +991,31 @@ select{font:inherit;padding:.5rem;border-radius:.4rem;border:1px solid #9ca3af;w
 .filter label{font-size:.8rem;color:#6b7280}
 .filter input,.filter select{width:100%;margin-top:.15rem}
 .count{font-size:.85rem;color:#6b7280;margin:.4rem 0}
+html[data-theme=light]{color-scheme:light}
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] .card{border-color:#374151}
+html[data-theme=dark] td,html[data-theme=dark] th{border-bottom-color:#374151}
+html[data-theme=dark] .muted,html[data-theme=dark] .tag,html[data-theme=dark] .count,
+html[data-theme=dark] .filter label{color:#9ca3af}
+html[data-theme=dark] .err{color:#f87171}
+html[data-theme=dark] a,html[data-theme=dark] button.ghost,html[data-theme=dark] .btn.ghost{color:#60a5fa}
+.theme{position:absolute;top:.5rem;right:.75rem;margin:0}
+"""
+
+# Umschalter fuer das Erscheinungsbild; ohne JavaScript, daher ein kleines Formular.
+THEME_KNOPF = """<form method=post action="{{ url_for('design') }}" class=theme>
+<input type=hidden name=weiter value="{{ request.full_path.rstrip('?') }}">
+<button class="ghost small" type=submit name=modus value="{{ 'light' if theme == 'dark' else 'dark' }}">
+{{ 'Hell' if theme == 'dark' else 'Dunkel' }}</button></form>
 """
 
 # Hinweise aus flash(): ueberleben genau eine Umleitung, danach sind sie weg.
 MELDUNGEN = """{% for kat, text in get_flashed_messages(with_categories=true) %}
 <p class="{{ 'err' if kat == 'error' else 'card' }}">{{ text }}</p>{% endfor %}"""
 
-FEHLER_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+FEHLER_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>{{ titel }}</title><style>""" + CSS + """</style>
+<title>{{ titel }}</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>{{ titel }}</h1>
 <div class=card>
   <p>{{ text }}</p>
@@ -977,9 +1023,9 @@ FEHLER_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
   <p><a class=btn href="{{ ziel }}">Zurueck zur Zeiterfassung</a></p>
 </div></html>"""
 
-LOGIN_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+LOGIN_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Zeiterfassung - Login</title><style>""" + CSS + """</style>
+<title>Zeiterfassung - Login</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>Zeiterfassung</h1><p class=muted>Bitte anmelden</p>
 {% if error %}<p class=err>{{ error }}</p>{% endif %}
 <form method=post class=card>
@@ -988,9 +1034,9 @@ LOGIN_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
   <button type=submit>Anmelden</button>
 </form></html>"""
 
-INDEX_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+INDEX_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Zeiterfassung</title><style>""" + CSS + """</style>
+<title>Zeiterfassung</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 """ + MELDUNGEN + """
 <div class=row style="justify-content:space-between">
   <div><h1>Zeiterfassung</h1>
@@ -1027,9 +1073,9 @@ INDEX_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
   <a href="{{ url_for('passwort') }}">Passwort aendern</a></p>
 </html>"""
 
-ADMIN_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+ADMIN_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Zeiterfassung - Admin</title><style>""" + CSS + """</style>
+<title>Zeiterfassung - Admin</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>Alle Stempelungen</h1>
 <p class=muted>Angemeldet als {{ user }} (admin) &middot; Korrekturen und Nachtraege
 werden protokolliert, nicht ueberschrieben.</p>
@@ -1087,9 +1133,9 @@ werden protokolliert, nicht ueberschrieben.</p>
 </div>
 <p><a href="{{ url_for('index') }}">Zurueck</a></p></html>"""
 
-NEW_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+NEW_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Eintrag nachtragen</title><style>""" + CSS + """</style>
+<title>Eintrag nachtragen</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>Eintrag nachtragen</h1>
 <p class=muted>Fuer versehentlich geloeschte oder vergessene Stempelungen.</p>
 {% if error %}<p class=err>{{ error }}</p>{% endif %}
@@ -1121,9 +1167,9 @@ NEW_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 <p class=muted>Der Eintrag wird als Nachtrag gekennzeichnet; in der Liste steht,
 wer ihn angelegt hat.</p></html>"""
 
-DELETE_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+DELETE_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Eintrag entfernen</title><style>""" + CSS + """</style>
+<title>Eintrag entfernen</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>Eintrag wirklich entfernen?</h1>
 <div class=card>
   <table>
@@ -1144,9 +1190,9 @@ DELETE_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 <p class=muted>Der Eintrag verschwindet aus der Liste, bleibt aber im Protokoll
 erhalten. Er laesst sich mit „Eintrag nachtragen" wiederherstellen.</p></html>"""
 
-EDIT_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+EDIT_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Eintrag bearbeiten</title><style>""" + CSS + """</style>
+<title>Eintrag bearbeiten</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>Eintrag bearbeiten</h1>
 <p class=muted>Benutzer {{ e.user }} &middot; ID {{ e.id }}</p>
 {% if error %}<p class=err>{{ error }}</p>{% endif %}
@@ -1171,9 +1217,9 @@ EDIT_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
 <p class=muted>Die Aenderung wird als Korrektur angehaengt. Der urspruengliche
 Eintrag bleibt im Protokoll erhalten.</p></html>"""
 
-PASSWORT_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+PASSWORT_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Passwort aendern</title><style>""" + CSS + """</style>
+<title>Passwort aendern</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>{% if zwang %}Eigenes Passwort setzen{% else %}Passwort aendern{% endif %}</h1>
 {% if zwang %}<p class=muted>Bevor es weitergeht, setze bitte ein neues Passwort.
 Ein Admin hat den Wechsel verlangt oder dir ein Einmal-Passwort gegeben.</p>{% endif %}
@@ -1195,9 +1241,9 @@ Ein Admin hat den Wechsel verlangt oder dir ein Einmal-Passwort gegeben.</p>{% e
 {% else %}<p><a href="{{ url_for('index') }}">Zurueck</a></p>{% endif %}
 </html>"""
 
-USERS_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+USERS_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Benutzer verwalten</title><style>""" + CSS + """</style>
+<title>Benutzer verwalten</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>Benutzer verwalten</h1>
 <p class=muted>Passwoerter sind nirgends einsehbar. Beim Zuruecksetzen gibt es
 zwei Wege: <b>Wechsel verlangen</b> - der Benutzer meldet sich mit seinem
@@ -1258,9 +1304,9 @@ bekannt geworden ist.</p>
 Stempelungen bleiben erhalten und unter ihrem Namen sichtbar.</p>
 <p><a href="{{ url_for('admin') }}">Zurueck</a></p></html>"""
 
-TEMP_PW_HTML = """<!doctype html><html lang=de><meta charset=utf-8>
+TEMP_PW_HTML = """<!doctype html><html lang=de data-theme="{{ theme }}"><meta charset=utf-8>
 <link rel=icon href=/favicon.ico>
-<title>Einmal-Passwort</title><style>""" + CSS + """</style>
+<title>Einmal-Passwort</title><style>""" + CSS + """</style>""" + THEME_KNOPF + """
 <h1>{% if neu %}Benutzer {{ name }} angelegt{% else %}Passwort von {{ name }} zurueckgesetzt{% endif %}</h1>
 <div class=card>
   <p>Einmal-Passwort fuer <b>{{ name }}</b>:</p>
