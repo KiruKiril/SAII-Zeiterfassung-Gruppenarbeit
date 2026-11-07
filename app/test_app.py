@@ -225,9 +225,12 @@ neu = [e for e in A.read_entries("kiril") if e["action"] == "EIN"][0]
 adm3 = c2.get("/admin").get_data(as_text=True)
 tok5 = _re.search(r'name=csrf value="([^"]+)"', c2.get("/").get_data(as_text=True)).group(1)
 c2.post("/admin/bearbeiten/" + neu["id"],
-        data={"action": "EIN", "ts": heute + "T06:00", "note": "", "csrf": tok5})
+        data={"action": "EIN", "ts": heute + "T00:00", "note": "", "csrf": tok5})
 nachher = A.worked_seconds_today("kiril")
-ok("Tagessumme waechst nach Start-Korrektur", nachher > vorher + 3000)
+# Beginn um Mitternacht liegt zu jeder Tageszeit in der Vergangenheit
+seit_mitternacht = (_dt.now(A.TZ) - _dt.now(A.TZ).replace(hour=0, minute=0, second=0, microsecond=0)).total_seconds()
+ok("Tagessumme waechst nach Start-Korrektur",
+   nachher > vorher + min(3000, seit_mitternacht - 120))
 ok("Startseite zeigt die neue Summe",
    A.hhmm(nachher) in c3.get("/").get_data(as_text=True))
 
