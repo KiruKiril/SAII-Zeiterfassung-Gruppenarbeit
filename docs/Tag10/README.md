@@ -45,6 +45,19 @@ up{job="lm2-node"}
 Die Zeiterfassung hat `/health` und `/ready` (Verfügbarkeits-SLI). Für die
 Latenz fehlt noch ein `/metrics`-Endpunkt mit einem Histogramm.
 
+## Umsetzung auf LM2 (`li264-vmlm1`)
+
+| Aufgabe | Stand | Nachweis |
+|---|---|---|
+| 1 Prometheus, Node Exporter, Grafana installieren | erledigt | [`nachweis.md`](nachweis.md) |
+| 2 Target `lm2-node` UP | erledigt | `bilder/prometheus-targets.png` |
+| 3 Dashboard RAM-Prozent und RAM-Verlauf | erledigt | `bilder/grafana-dashboard.png` |
+| 4 CPU ins Dashboard, neue Alert-Regel | erledigt (`LM2HighCpuUsage`) | `lm2-monitoring/` |
+| 5 Weitere Metrik (Festplatte), Alert-Regel, Runbook | erledigt (`LM2DiskAlmostFull`) | [`runbooks.md`](runbooks.md) |
+
+Die erweiterte Fassung des Stacks liegt unter [`lm2-monitoring/`](lm2-monitoring/),
+der Original-Stack des Dozenten bleibt unverändert in `demo-stack/`.
+
 ## Your turn (Folien 18 und 22)
 
 1. Prometheus, Node Exporter und Grafana auf LM2 installieren
