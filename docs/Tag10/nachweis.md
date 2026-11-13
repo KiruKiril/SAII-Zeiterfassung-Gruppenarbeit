@@ -24,6 +24,30 @@ zwischen 14:39 und 14:41 stammt vom Alert-Test unten.
 
 ![Dashboard](bilder/grafana-dashboard.png)
 
+## RAM-Last erzeugt und beobachtet
+
+Auf LM2 für gut 100 Sekunden rund 2 GB reserviert, in einem Container mit Speicherlimit
+(Befehl wie im Demo-README des Dozenten, nur mit 2 GB statt 400 MB, damit der Effekt
+sichtbar ist):
+
+```bash
+docker run --rm --memory=2200m python:3.12-alpine python -c "import time; x=bytearray(2000*1024*1024); x[::4096]=b'x'*len(x[::4096]); time.sleep(100)"
+```
+
+| Uhrzeit | RAM-Auslastung laut Prometheus |
+|---|---|
+| 15:02:46 | 12,3 % (vorher) |
+| 15:03:10 | 25,5 % |
+| 15:04:30 | 25,6 % |
+| 15:04:50 | 12,6 % (Container beendet) |
+| 15:05:16 | 12,4 % (nachher) |
+
+Das Dashboard zeigt den Anstieg im RAM-Verlauf, das Gauge reagiert, die Kachel
+„RAM verfügbar" fällt und erholt sich. Die Last blieb unter der Alert-Schwelle von
+85 %, `LM2HighMemoryUsage` hat deshalb nicht ausgelöst.
+
+![RAM-Last im Dashboard](bilder/grafana-ram-last.png)
+
 ## Alert-Regeln
 
 | Regel | Bedingung | Wartezeit | Severity |
