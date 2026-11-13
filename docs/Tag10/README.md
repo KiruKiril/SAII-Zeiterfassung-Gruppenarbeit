@@ -45,7 +45,7 @@ up{job="lm2-node"}
 Die Zeiterfassung hat `/health` und `/ready` (Verfügbarkeits-SLI). Für die
 Latenz fehlt noch ein `/metrics`-Endpunkt mit einem Histogramm.
 
-## Umsetzung auf LM2 (`li264-vmlm1`)
+## Umsetzung (Monitoring-Zentrale LM1, `li264-vmLM1`)
 
 | Aufgabe | Stand | Nachweis |
 |---|---|---|
@@ -73,6 +73,8 @@ Projektarbeit (Ende der Lektion), Abgabe in diesem Ordner:
 | Architektur bzw. Netzwerkdiagramm erweitern | [`architektur.svg`](architektur.svg) ([PNG](bilder/architektur.png)) |
 | Definieren, was überwacht wird (Kali, Webservice, …), Metriken und Logs | [`ueberwachungskonzept.md`](ueberwachungskonzept.md) |
 | Container-Architektur entwerfen | [`container-architektur.svg`](container-architektur.svg) ([PNG](bilder/container-architektur.png)) |
+
+Als Word zusammengefasst: [`Tag10_Projektarbeit_Brandstifter.docx`](Tag10_Projektarbeit_Brandstifter.docx). Die Umgebung hat die Zonen lan0 (LM1, KL1), dmz0 (LM2, KL2) und wan0 (Firewall if229-vmLF1).
 
 ![Architektur](bilder/architektur.png)
 
