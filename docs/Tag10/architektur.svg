@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" width="1600" height="960" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#141414"/></marker><marker id="arR" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#D92D20"/></marker></defs>
+<rect width="1600" height="960" fill="#F2F1EC"/>
+<rect x="40" y="28" width="500" height="52" rx="0" fill="#FFE812"/>
+<text x="50" y="68" font-size="36" fill="#141414" text-anchor="start" font-weight="bold" font-style="italic">Architektur und Netzwerk</text>
+<text x="50" y="104" font-size="15" fill="#444" text-anchor="start">Zeiterfassung und Monitoring auf LM2 · Zugriff, Netze, überwachte Systeme</text>
+<rect x="640" y="150" width="920" height="780" rx="10" fill="none" stroke="#2E7D32" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="660" y="176" font-size="15" fill="#2E7D32" text-anchor="start" font-weight="bold">lan0 · Schulnetz 192.168.110.0/24</text>
+<text x="40" y="150" font-size="15" fill="#D92D20" text-anchor="start" font-weight="bold">wan0 · Internet</text>
+<rect x="40" y="190" width="260" height="100" rx="8" fill="#FFE812"/>
+<text x="56" y="218" font-size="15" fill="#141414" text-anchor="start" font-weight="bold">Mitarbeitende</text>
+<text x="56" y="238" font-size="12" fill="#3A3A2A" text-anchor="start">Browser · Stempeln (Rolle user)</text>
+<text x="56" y="256" font-size="12" fill="#3A3A2A" text-anchor="start">Korrekturen und Benutzer (Rolle admin)</text>
+<rect x="40" y="340" width="260" height="190" rx="8" fill="#141414"/>
+<text x="56" y="368" font-size="15" fill="#FFE812" text-anchor="start" font-weight="bold">Betrieb · Tailnet privat</text>
+<text x="56" y="392" font-size="12" fill="#D8D8D8" text-anchor="start">MacBook · Homeserver · iPhone</text>
+<text x="56" y="412" font-size="12" fill="#D8D8D8" text-anchor="start">Tailscale Account A</text>
+<text x="56" y="432" font-size="12" fill="#D8D8D8" text-anchor="start">SSH 22 · Grafana 3000</text>
+<text x="56" y="452" font-size="12" fill="#D8D8D8" text-anchor="start">Prometheus 9090</text>
+<text x="56" y="472" font-size="12" fill="#D8D8D8" text-anchor="start">kubectl auf k3s-API 6443</text>
+<rect x="40" y="600" width="260" height="130" rx="8" fill="#FFFFFF" stroke="#141414" stroke-width="1.5"/>
+<text x="54" y="624" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Legende</text>
+<rect x="54" y="638" width="34" height="18" rx="4" fill="#FFE812"/>
+<text x="98" y="652" font-size="12" fill="#141414" text-anchor="start">läuft (nachgewiesen)</text>
+<rect x="54" y="666" width="34" height="18" rx="4" fill="#FFFFFF" stroke="#141414" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="98" y="680" font-size="12" fill="#141414" text-anchor="start">geplant</text>
+<line x1="54" y1="704" x2="88" y2="704" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
+<text x="98" y="708" font-size="12" fill="#141414" text-anchor="start">Datenfluss</text>
+<rect x="350" y="190" width="240" height="340" rx="8" fill="#FFFFFF" stroke="#141414" stroke-width="2"/>
+<text x="366" y="218" font-size="15" fill="#141414" text-anchor="start" font-weight="bold">Tailscale</text>
+<text x="366" y="244" font-size="12" fill="#555" text-anchor="start">Tailnet B (GitHub-Konto):</text>
+<text x="366" y="264" font-size="12" fill="#555" text-anchor="start">VM li264-vmlm1</text>
+<text x="366" y="284" font-size="12" fill="#555" text-anchor="start">Node Sharing → Tailnet A</text>
+<text x="366" y="304" font-size="12" fill="#141414" text-anchor="start"></text>
+<text x="366" y="324" font-size="12" fill="#555" text-anchor="start">Funnel: HTTPS 443</text>
+<text x="366" y="344" font-size="12" fill="#555" text-anchor="start">öffentlich, nur Zeiterfassung</text>
+<text x="366" y="364" font-size="12" fill="#141414" text-anchor="start"></text>
+<text x="366" y="384" font-size="12" fill="#555" text-anchor="start">DERP-Relay Frankfurt</text>
+<text x="366" y="404" font-size="12" fill="#555" text-anchor="start">(kein direkter UDP-Weg)</text>
+<line x1="300" y1="240" x2="350" y2="240" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
+<text x="325" y="232" font-size="11" fill="#555" text-anchor="middle">HTTPS</text>
+<line x1="300" y1="435" x2="350" y2="435" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
+<text x="325" y="427" font-size="11" fill="#555" text-anchor="middle">Tailnet</text>
+<line x1="590" y1="240" x2="700" y2="240" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
+<text x="615" y="232" font-size="11" fill="#555" text-anchor="middle">Funnel</text>
+<line x1="590" y1="435" x2="700" y2="435" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
+<text x="615" y="413" font-size="11" fill="#555" text-anchor="middle">SSH</text>
+<text x="615" y="427" font-size="10" fill="#555" text-anchor="middle">3000/9090</text>
+<rect x="380" y="800" width="220" height="90" rx="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="2"/>
+<text x="394" y="826" font-size="13" fill="#D92D20" text-anchor="start" font-weight="bold">os261-vmLF1</text>
+<text x="394" y="844" font-size="12" fill="#555" text-anchor="start">Firewall / Router</text>
+<text x="394" y="862" font-size="12" fill="#555" text-anchor="start">wan0 ↔ lan0, nur ausgehend</text>
+<line x1="600" y1="845" x2="700" y2="845" stroke="#D92D20" stroke-width="2" marker-end="url(#arR)"/>
+<line x1="470" y1="530" x2="470" y2="800" stroke="#D92D20" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arR)"/>
+<text x="560" y="670" font-size="11" fill="#555" text-anchor="middle">Internetzugang der VM</text>
+<rect x="700" y="200" width="520" height="710" rx="10" fill="#141414"/>
+<text x="718" y="228" font-size="15" fill="#FFE812" text-anchor="start" font-weight="bold">li264-vmLM1 · LM2 · 192.168.110.60</text>
+<text x="718" y="248" font-size="12" fill="#D8D8D8" text-anchor="start">Ubuntu 26.04 · 4 CPU · 15 GB RAM · Tailscale 100.67.246.61</text>
+<rect x="716" y="268" width="236" height="624" rx="8" fill="none" stroke="#5A5A5A" stroke-width="1.5"/>
+<text x="730" y="290" font-size="12" fill="#9A9A9A" text-anchor="start" font-weight="bold">k3s v1.37.2 · Namespace ze-prod</text>
+<rect x="730" y="304" width="208" height="50" rx="6" fill="#FFE812"/>
+<text x="742" y="326" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Traefik (Ingress)</text>
+<text x="742" y="344" font-size="11" fill="#3A3A2A" text-anchor="start">websecure :8443 · in k3s enthalten</text>
+<rect x="730" y="368" width="208" height="44" rx="6" fill="#FFE812"/>
+<text x="742" y="390" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Service zeiterfassung</text>
+<text x="742" y="408" font-size="11" fill="#3A3A2A" text-anchor="start">ClusterIP 80 → 8080</text>
+<rect x="730" y="426" width="66" height="58" rx="6" fill="#FFE812"/>
+<text x="742" y="448" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Pod 1</text>
+<text x="742" y="466" font-size="11" fill="#3A3A2A" text-anchor="start">gunicorn</text>
+<rect x="801" y="426" width="66" height="58" rx="6" fill="#FFE812"/>
+<text x="813" y="448" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Pod 2</text>
+<text x="813" y="466" font-size="11" fill="#3A3A2A" text-anchor="start">gunicorn</text>
+<rect x="872" y="426" width="66" height="58" rx="6" fill="#FFE812"/>
+<text x="884" y="448" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Pod 3</text>
+<text x="884" y="466" font-size="11" fill="#3A3A2A" text-anchor="start">gunicorn</text>
+<rect x="730" y="498" width="208" height="50" rx="6" fill="#FFE812"/>
+<text x="742" y="520" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">PVC zeiterfassung-data</text>
+<text x="742" y="538" font-size="11" fill="#3A3A2A" text-anchor="start">/data · 1 Gi · local-path</text>
+<rect x="730" y="562" width="208" height="44" rx="6" fill="#FFE812"/>
+<text x="742" y="584" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">NetworkPolicy</text>
+<text x="742" y="602" font-size="11" fill="#3A3A2A" text-anchor="start">nur Traefik → Pod :8080</text>
+<rect x="730" y="620" width="208" height="50" rx="6" fill="#FFE812"/>
+<text x="742" y="642" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">/health · /ready</text>
+<text x="742" y="660" font-size="11" fill="#3A3A2A" text-anchor="start">Probes, Verfügbarkeits-SLI</text>
+<rect x="730" y="684" width="208" height="50" rx="6" fill="none" stroke="#FFE812" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="742" y="706" font-size="13" fill="#FFE812" text-anchor="start" font-weight="bold">/metrics</text>
+<text x="742" y="724" font-size="11" fill="#D8D8D8" text-anchor="start">Latenz-Histogramm, von prometheus</text>
+<rect x="730" y="748" width="208" height="50" rx="6" fill="#FFE812"/>
+<text x="742" y="770" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Secret zeiterfassung-secret</text>
+<text x="742" y="788" font-size="11" fill="#3A3A2A" text-anchor="start">SECRET_KEY · Start-Benutzer</text>
+<rect x="966" y="268" width="238" height="624" rx="8" fill="none" stroke="#5A5A5A" stroke-width="1.5"/>
+<text x="980" y="290" font-size="12" fill="#9A9A9A" text-anchor="start" font-weight="bold">Docker 29 · Compose · Monitoring</text>
+<rect x="980" y="304" width="210" height="50" rx="6" fill="#FFE812"/>
+<text x="992" y="326" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
+<text x="992" y="344" font-size="11" fill="#3A3A2A" text-anchor="start">:9100 · CPU · RAM · Disk</text>
+<rect x="980" y="366" width="210" height="62" rx="6" fill="#FFE812"/>
+<text x="992" y="388" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">prometheus</text>
+<text x="992" y="406" font-size="11" fill="#3A3A2A" text-anchor="start">:9090 · scrape alle 15 s</text>
+<text x="992" y="421" font-size="11" fill="#3A3A2A" text-anchor="start">4 Alert-Regeln · prometheus-data</text>
+<rect x="980" y="440" width="210" height="62" rx="6" fill="#FFE812"/>
+<text x="992" y="462" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">grafana</text>
+<text x="992" y="480" font-size="11" fill="#3A3A2A" text-anchor="start">:3000 · Dashboard LM2</text>
+<text x="992" y="495" font-size="11" fill="#3A3A2A" text-anchor="start">grafana-data</text>
+<rect x="980" y="514" width="210" height="44" rx="6" fill="none" stroke="#FFE812" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="992" y="536" font-size="13" fill="#FFE812" text-anchor="start" font-weight="bold">alertmanager</text>
+<text x="992" y="554" font-size="11" fill="#D8D8D8" text-anchor="start">:9093 · Meldung an Betrieb</text>
+<rect x="980" y="570" width="210" height="44" rx="6" fill="none" stroke="#FFE812" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="992" y="592" font-size="13" fill="#FFE812" text-anchor="start" font-weight="bold">filebeat</text>
+<text x="992" y="610" font-size="11" fill="#D8D8D8" text-anchor="start">liest journald und Docker-Logs</text>
+<rect x="980" y="626" width="210" height="44" rx="6" fill="none" stroke="#FFE812" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="992" y="648" font-size="13" fill="#FFE812" text-anchor="start" font-weight="bold">logstash</text>
+<text x="992" y="666" font-size="11" fill="#D8D8D8" text-anchor="start">:5044 · Filter und Parsing</text>
+<rect x="980" y="682" width="210" height="44" rx="6" fill="none" stroke="#FFE812" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="992" y="704" font-size="13" fill="#FFE812" text-anchor="start" font-weight="bold">elasticsearch</text>
+<text x="992" y="722" font-size="11" fill="#D8D8D8" text-anchor="start">:9200 · es-data</text>
+<rect x="980" y="738" width="210" height="44" rx="6" fill="none" stroke="#FFE812" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="992" y="760" font-size="13" fill="#FFE812" text-anchor="start" font-weight="bold">kibana</text>
+<text x="992" y="778" font-size="11" fill="#D8D8D8" text-anchor="start">:5601 · Log-Suche</text>
+<rect x="1300" y="300" width="240" height="330" rx="10" fill="#141414"/>
+<text x="1316" y="328" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li261-vmKL1 · Kali Linux</text>
+<text x="1316" y="346" font-size="11" fill="#D8D8D8" text-anchor="start">Angriffs- und Testrechner, wird überwacht</text>
+<rect x="1316" y="364" width="208" height="50" rx="6" fill="none" stroke="#FFE812" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1328" y="386" font-size="13" fill="#FFE812" text-anchor="start" font-weight="bold">node-exporter</text>
+<text x="1328" y="404" font-size="11" fill="#D8D8D8" text-anchor="start">:9100 · CPU · Disk</text>
+<text x="1316" y="450" font-size="12" fill="#D8D8D8" text-anchor="start">Überwacht: CPU, RAM, Festplatte</text>
+<text x="1316" y="468" font-size="12" fill="#D8D8D8" text-anchor="start">Logs: /var/log/auth.log</text>
+<text x="1316" y="486" font-size="12" fill="#D8D8D8" text-anchor="start">(fehlgeschlagene SSH-Logins)</text>
+<rect x="1316" y="558" width="208" height="50" rx="6" fill="none" stroke="#FFE812" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1328" y="580" font-size="13" fill="#FFE812" text-anchor="start" font-weight="bold">filebeat</text>
+<text x="1328" y="598" font-size="11" fill="#D8D8D8" text-anchor="start">liest auth.log → Logstash</text>
+<line x1="1190" y1="397" x2="1316" y2="389" stroke="#141414" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<text x="1260" y="378" font-size="11" fill="#555" text-anchor="middle">scrape :9100</text>
+<line x1="1316" y1="595" x2="1190" y2="648" stroke="#141414" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<text x="1260" y="598" font-size="11" fill="#555" text-anchor="middle">Logs :5044</text>
+<rect x="1300" y="700" width="240" height="110" rx="8" fill="#E6E5DF" stroke="#9A9A9A" stroke-width="1.5"/>
+<text x="1316" y="728" font-size="13" fill="#555" text-anchor="start" font-weight="bold">wiv25-vmWS1 · Windows Server</text>
+<text x="1316" y="748" font-size="12" fill="#555" text-anchor="start">nicht Teil der Überwachung</text>
+<text x="1316" y="766" font-size="12" fill="#555" text-anchor="start">(kein Bezug zur Zeiterfassung)</text>
+</svg>

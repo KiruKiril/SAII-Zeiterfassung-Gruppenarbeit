@@ -68,9 +68,15 @@ der Original-Stack des Dozenten bleibt unverändert in `demo-stack/`.
 
 Projektarbeit (Ende der Lektion), Abgabe in diesem Ordner:
 
-- Architektur bzw. Netzwerkdiagramm erweitern
-- Definieren, was überwacht wird (Kali, Webservice, …), jeweils Metriken und Logs
-- Container-Architektur entwerfen
+| Auftrag | Abgabe |
+|---|---|
+| Architektur bzw. Netzwerkdiagramm erweitern | [`architektur.svg`](architektur.svg) ([PNG](bilder/architektur.png)) |
+| Definieren, was überwacht wird (Kali, Webservice, …), Metriken und Logs | [`ueberwachungskonzept.md`](ueberwachungskonzept.md) |
+| Container-Architektur entwerfen | [`container-architektur.svg`](container-architektur.svg) ([PNG](bilder/container-architektur.png)) |
+
+![Architektur](bilder/architektur.png)
+
+![Container-Architektur](bilder/container-architektur.png)
 
 Bezug zum Ablauf: AP 7 (Monitoring) und AP 8 (Alarmierung) in
 [`../Ablauf_Arbeitspakete.md`](../Ablauf_Arbeitspakete.md).
