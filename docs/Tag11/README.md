@@ -83,6 +83,6 @@ ist aus App-Log und Systemlog rekonstruiert (Screenshot `bilder/kibana-rootcause
 ## Sicherheit und Grenzen
 
 - **Elasticsearch und Kibana laufen ohne Anmeldung** (`xpack.security.enabled: false`). Deshalb ist Elasticsearch nur auf `127.0.0.1` erreichbar und Kibana nur auf einer Adresse im internen Netz. Beide dürfen so nicht ins Internet. Kibana in Version 9 weist selbst darauf hin («Your data is not secure»).
-- Die Zeiterfassung auf LM2 ist eine Demo-Instanz mit den Demo-Benutzern aus dem Schnellstart, kein Produktivstand.
+- Die Zeiterfassung läuft auf LM2 mit den echten Benutzern und Buchungen vom Stand 13.11. (Export aus dem früheren k3s auf dem Homeserver). Die Zugangsdaten stehen nur in der `.env` auf LM2, nicht im Repo. Port 8080 ist nur an die DMZ-Adresse gebunden, die Anwendung ist nicht öffentlich erreichbar. Zeiten, die seit dem 13.11. auf der früheren Schul-VM erfasst wurden, sind mit dieser VM verloren gegangen.
 - LM2 hat nur **1 CPU**. Der Stack startet dort langsam (Kibana rund 5 Minuten), läuft danach aber stabil.
 - Prometheus meldet den Ausfall der Zeiterfassung nicht, siehe Zeitleiste. Die Use Cases der Gruppe (Alarm nach Mattermost) setzen Mattermost, einen Webhook und `/metrics` in der App voraus. Das ist hier **nicht** umgesetzt.

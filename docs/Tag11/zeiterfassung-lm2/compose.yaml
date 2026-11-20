@@ -1,5 +1,6 @@
-# Zeiterfassung als Docker-Container auf LM2 (Logquelle für den ELK-Stack)
-# Demo-Benutzer wie im Schnellstart des Repos (siehe README). Nur in der DMZ erreichbar.
+# Zeiterfassung als Docker-Container auf LM2 (dmz0), zugleich Logquelle für den ELK-Stack.
+# Benutzer und Secret kommen aus der Datei .env (nicht im Repo, Vorlage: .env.example).
+# Die Daten liegen im Volume saii-ze_zeiterfassung-data.
 name: saii-ze
 
 services:

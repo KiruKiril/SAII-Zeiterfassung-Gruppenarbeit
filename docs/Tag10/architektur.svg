@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" width="1600" height="960" font-family="Helvetica, Arial, sans-serif">
-<defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#141414"/></marker><marker id="arR" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#D92D20"/></marker></defs>
-<rect width="1600" height="960" fill="#F2F1EC"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#141414"/></marker><marker id="arR" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#D92D20"/></marker><marker id="arY" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#FFE812"/></marker></defs>
+<rect width="1600" height="940" fill="#F2F1EC"/>
 <rect x="40" y="28" width="500" height="52" rx="0" fill="#FFE812"/>
 <text x="50" y="68" font-size="36" fill="#141414" text-anchor="start" font-weight="bold" font-style="italic">Architektur und Netzwerk</text>
-<text x="50" y="104" font-size="15" fill="#444" text-anchor="start">Laborumgebung mit lan0, dmz0 und wan0 · Monitoring auf LM1, Webservice auf LM2</text>
+<text x="50" y="104" font-size="15" fill="#444" text-anchor="start">Laborumgebung mit lan0, dmz0 und wan0 · Monitoring auf LM1, Webservice und Logs auf LM2</text>
 <text x="40" y="150" font-size="15" fill="#D92D20" text-anchor="start" font-weight="bold">wan0 · Internet</text>
-<rect x="640" y="170" width="500" height="640" rx="10" fill="none" stroke="#2E7D32" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="660" y="196" font-size="15" fill="#2E7D32" text-anchor="start" font-weight="bold">lan0 · intern (192.168.110.0/24)</text>
-<rect x="1160" y="170" width="410" height="640" rx="10" fill="none" stroke="#C58A00" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="1180" y="196" font-size="15" fill="#C58A00" text-anchor="start" font-weight="bold">dmz0 · Webservice</text>
+<rect x="560" y="170" width="440" height="560" rx="10" fill="none" stroke="#2E7D32" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="580" y="196" font-size="15" fill="#2E7D32" text-anchor="start" font-weight="bold">lan0 · intern · 192.168.110.0/24</text>
+<rect x="1020" y="170" width="550" height="560" rx="10" fill="none" stroke="#C58A00" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1040" y="196" font-size="15" fill="#C58A00" text-anchor="start" font-weight="bold">dmz0 · Kundenumgebung · 192.168.120.0/24</text>
 <rect x="40" y="190" width="260" height="100" rx="8" fill="#FFE812"/>
 <text x="56" y="218" font-size="15" fill="#141414" text-anchor="start" font-weight="bold">Mitarbeitende</text>
 <text x="56" y="238" font-size="12" fill="#3A3A2A" text-anchor="start">Browser · Stempeln (Rolle user)</text>
@@ -19,83 +19,89 @@
 <text x="56" y="392" font-size="12" fill="#D8D8D8" text-anchor="start">Administration per SSH 22</text>
 <text x="56" y="412" font-size="12" fill="#D8D8D8" text-anchor="start">Grafana 3000 · Kibana 5601</text>
 <text x="56" y="432" font-size="12" fill="#D8D8D8" text-anchor="start">Prometheus 9090</text>
-<polyline points="300,240 330,240 330,890 820,890" fill="none" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
+<polyline points="300,240 330,240 330,890 700,890" fill="none" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
 <line x1="300" y1="405" x2="330" y2="405" stroke="#141414" stroke-width="2"/>
-<text x="340" y="232" font-size="11" fill="#555" text-anchor="start">HTTPS 443</text>
-<text x="340" y="397" font-size="11" fill="#555" text-anchor="start">SSH, Grafana</text>
-<rect x="820" y="850" width="580" height="80" rx="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="2"/>
-<text x="836" y="876" font-size="13" fill="#D92D20" text-anchor="start" font-weight="bold">if229-vmLF1 · Firewall / Router</text>
-<text x="836" y="896" font-size="12" fill="#555" text-anchor="start">verbindet wan0, lan0 und dmz0</text>
-<text x="836" y="914" font-size="12" fill="#555" text-anchor="start">Regeln siehe Überwachungskonzept</text>
-<line x1="900" y1="850" x2="900" y2="810" stroke="#D92D20" stroke-width="2" marker-end="url(#arR)"/>
-<line x1="1360" y1="850" x2="1360" y2="810" stroke="#D92D20" stroke-width="2" marker-end="url(#arR)"/>
-<rect x="656" y="210" width="468" height="430" rx="10" fill="#141414"/>
-<text x="672" y="236" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li264-vmLM1 · LM1 · Monitoring-Zentrale</text>
-<text x="672" y="254" font-size="11" fill="#D8D8D8" text-anchor="start">Ubuntu 26.04 · Docker Compose</text>
-<rect x="668" y="268" width="214" height="362" rx="8" fill="none" stroke="#5A5A5A" stroke-width="1.5"/>
-<text x="680" y="288" font-size="11" fill="#9A9A9A" text-anchor="start" font-weight="bold">Metriken und Alerts</text>
-<rect x="680" y="298" width="190" height="62" rx="6" fill="#FFE812"/>
-<text x="692" y="320" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">prometheus</text>
-<text x="692" y="338" font-size="11" fill="#3A3A2A" text-anchor="start">:9090 · scrape alle 15 s</text>
-<text x="692" y="353" font-size="11" fill="#3A3A2A" text-anchor="start">4 Alert-Regeln</text>
-<rect x="680" y="370" width="190" height="62" rx="6" fill="#FFE812"/>
-<text x="692" y="392" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">grafana</text>
-<text x="692" y="410" font-size="11" fill="#3A3A2A" text-anchor="start">:3000 · Dashboard</text>
-<text x="692" y="425" font-size="11" fill="#3A3A2A" text-anchor="start">grafana-data</text>
-<rect x="680" y="442" width="190" height="44" rx="6" fill="#FFE812"/>
-<text x="692" y="464" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">alertmanager</text>
-<text x="692" y="482" font-size="11" fill="#3A3A2A" text-anchor="start">:9093 · Meldung</text>
-<rect x="680" y="496" width="190" height="44" rx="6" fill="#FFE812"/>
-<text x="692" y="518" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
-<text x="692" y="536" font-size="11" fill="#3A3A2A" text-anchor="start">:9100 · CPU, RAM, Disk</text>
-<rect x="894" y="268" width="218" height="362" rx="8" fill="none" stroke="#5A5A5A" stroke-width="1.5"/>
-<text x="906" y="288" font-size="11" fill="#9A9A9A" text-anchor="start" font-weight="bold">Logs (ELK)</text>
-<rect x="906" y="298" width="194" height="62" rx="6" fill="#FFE812"/>
-<text x="918" y="320" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">logstash</text>
-<text x="918" y="338" font-size="11" fill="#3A3A2A" text-anchor="start">:5044 · Beats-Eingang</text>
-<text x="918" y="353" font-size="11" fill="#3A3A2A" text-anchor="start">Filter, Parsing</text>
-<rect x="906" y="370" width="194" height="62" rx="6" fill="#FFE812"/>
-<text x="918" y="392" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">elasticsearch</text>
-<text x="918" y="410" font-size="11" fill="#3A3A2A" text-anchor="start">:9200 · Speicherung</text>
-<text x="918" y="425" font-size="11" fill="#3A3A2A" text-anchor="start">und Suche</text>
-<rect x="906" y="442" width="194" height="44" rx="6" fill="#FFE812"/>
-<text x="918" y="464" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">kibana</text>
-<text x="918" y="482" font-size="11" fill="#3A3A2A" text-anchor="start">:5601 · Log-Suche</text>
-<rect x="906" y="496" width="194" height="44" rx="6" fill="#FFE812"/>
-<text x="918" y="518" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">filebeat</text>
-<text x="918" y="536" font-size="11" fill="#3A3A2A" text-anchor="start">journald von LM1</text>
-<rect x="656" y="660" width="468" height="130" rx="10" fill="#141414"/>
-<text x="672" y="686" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li261-vmKL1 · Kali Linux (lan0)</text>
-<rect x="672" y="700" width="200" height="76" rx="6" fill="#FFE812"/>
-<text x="684" y="722" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
-<text x="684" y="740" font-size="11" fill="#3A3A2A" text-anchor="start">:9100 · CPU, Disk</text>
-<rect x="884" y="700" width="224" height="76" rx="6" fill="#FFE812"/>
-<text x="896" y="722" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">filebeat</text>
-<text x="896" y="740" font-size="11" fill="#3A3A2A" text-anchor="start">liest /var/log/auth.log</text>
-<text x="896" y="755" font-size="11" fill="#3A3A2A" text-anchor="start">→ Logstash LM1 :5044</text>
-<rect x="1176" y="210" width="378" height="330" rx="10" fill="#141414"/>
-<text x="1192" y="236" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li264-vmLM2 · LM2 · Webservice-Host</text>
-<text x="1192" y="254" font-size="11" fill="#D8D8D8" text-anchor="start">Ubuntu 26.04 · k3s · Docker</text>
-<rect x="1192" y="268" width="346" height="80" rx="6" fill="#FFE812"/>
-<text x="1204" y="290" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Zeiterfassung · Namespace ze-prod</text>
-<text x="1204" y="308" font-size="11" fill="#3A3A2A" text-anchor="start">Traefik :443 · Service 80 → 8080 · 3 Pods</text>
-<text x="1204" y="323" font-size="11" fill="#3A3A2A" text-anchor="start">PVC /data · /health · /ready · /metrics</text>
-<rect x="1192" y="358" width="346" height="50" rx="6" fill="#FFE812"/>
-<text x="1204" y="380" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
-<text x="1204" y="398" font-size="11" fill="#3A3A2A" text-anchor="start">:9100 · wird von prometheus (LM1) abgefragt</text>
-<rect x="1192" y="418" width="346" height="50" rx="6" fill="#FFE812"/>
-<text x="1204" y="440" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">filebeat</text>
-<text x="1204" y="458" font-size="11" fill="#3A3A2A" text-anchor="start">journald, Container-Logs → Logstash LM1</text>
-<text x="1192" y="500" font-size="11" fill="#D8D8D8" text-anchor="start">Webservice-Metriken (Latenz, Fehler) über /metrics</text>
-<rect x="1176" y="570" width="378" height="220" rx="10" fill="#141414"/>
-<text x="1192" y="596" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li261-vmKL2 · Kali Linux (dmz0)</text>
-<rect x="1192" y="612" width="346" height="50" rx="6" fill="#FFE812"/>
-<text x="1204" y="634" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
-<text x="1204" y="652" font-size="11" fill="#3A3A2A" text-anchor="start">:9100 · CPU, Disk</text>
-<rect x="1192" y="672" width="346" height="50" rx="6" fill="#FFE812"/>
-<text x="1204" y="694" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">filebeat</text>
-<text x="1204" y="712" font-size="11" fill="#3A3A2A" text-anchor="start">liest /var/log/auth.log → Logstash LM1</text>
-<text x="1192" y="756" font-size="11" fill="#D8D8D8" text-anchor="start">Testet und greift den Webservice an</text>
-<line x1="1124" y1="383" x2="1192" y2="383" stroke="#141414" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ar)"/>
-<line x1="1192" y1="443" x2="1124" y2="329" stroke="#141414" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<text x="340" y="232" font-size="11" fill="#555" text-anchor="start">HTTPS</text>
+<text x="340" y="397" font-size="11" fill="#555" text-anchor="start">SSH, Grafana, Kibana</text>
+<rect x="40" y="560" width="260" height="130" rx="8" fill="#FFFFFF" stroke="#141414" stroke-width="1.5"/>
+<text x="54" y="584" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">Legende</text>
+<rect x="54" y="598" width="34" height="18" rx="4" fill="#FFE812"/>
+<text x="98" y="612" font-size="12" fill="#141414" text-anchor="start">läuft (nachgewiesen)</text>
+<rect x="54" y="626" width="34" height="18" rx="4" fill="#FFFFFF" stroke="#141414" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="98" y="640" font-size="12" fill="#141414" text-anchor="start">geplant</text>
+<line x1="54" y1="664" x2="88" y2="664" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
+<text x="98" y="668" font-size="12" fill="#141414" text-anchor="start">Datenfluss</text>
+<rect x="700" y="850" width="700" height="80" rx="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="2"/>
+<text x="716" y="876" font-size="13" fill="#D92D20" text-anchor="start" font-weight="bold">if229-vmLF1 · IPFire 2.29 · Firewall / Router</text>
+<text x="716" y="896" font-size="12" fill="#555" text-anchor="start">lan0: 192.168.110.4 (Gateway) · dmz0: 192.168.120.4 (Gateway) · wan0: 10.55.198.164, Gateway 10.55.0.1</text>
+<text x="716" y="914" font-size="12" fill="#555" text-anchor="start">lan0 → dmz0 erlaubt (Prometheus-Abruf getestet), dmz0 → lan0 gesperrt</text>
+<line x1="800" y1="850" x2="800" y2="730" stroke="#D92D20" stroke-width="2" marker-end="url(#arR)"/>
+<line x1="1290" y1="850" x2="1290" y2="730" stroke="#D92D20" stroke-width="2" marker-end="url(#arR)"/>
+<rect x="576" y="210" width="408" height="270" rx="10" fill="#141414"/>
+<text x="592" y="236" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li264-vmLM1 · LM1 · Monitoring</text>
+<text x="592" y="254" font-size="11" fill="#D8D8D8" text-anchor="start">192.168.110.60 · Ubuntu 26.04 · Docker Compose</text>
+<rect x="588" y="266" width="384" height="202" rx="8" fill="none" stroke="#5A5A5A" stroke-width="1.5"/>
+<text x="600" y="286" font-size="11" fill="#9A9A9A" text-anchor="start" font-weight="bold">Compose-Stack monitoring</text>
+<rect x="600" y="296" width="178" height="62" rx="6" fill="#FFE812"/>
+<text x="612" y="318" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">prometheus</text>
+<text x="612" y="336" font-size="11" fill="#3A3A2A" text-anchor="start">:9090 · scrape alle 15 s</text>
+<text x="612" y="351" font-size="11" fill="#3A3A2A" text-anchor="start">4 Alert-Regeln</text>
+<rect x="782" y="296" width="178" height="62" rx="6" fill="#FFE812"/>
+<text x="794" y="318" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">grafana</text>
+<text x="794" y="336" font-size="11" fill="#3A3A2A" text-anchor="start">:3000 · Dashboard</text>
+<text x="794" y="351" font-size="11" fill="#3A3A2A" text-anchor="start">«LM2 Kundenmonitoring»</text>
+<rect x="600" y="368" width="178" height="44" rx="6" fill="#FFE812"/>
+<text x="612" y="390" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
+<text x="612" y="408" font-size="11" fill="#3A3A2A" text-anchor="start">:9100 · LM1</text>
+<rect x="782" y="368" width="178" height="44" rx="6" fill="#FFFFFF" stroke="#141414" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="794" y="390" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">alertmanager</text>
+<text x="794" y="408" font-size="11" fill="#555" text-anchor="start">:9093 · Meldung</text>
+<text x="600" y="436" font-size="11" fill="#D8D8D8" text-anchor="start">Prometheus fragt LM2 (job lm2-node) und LM1 (job lm1-node) ab</text>
+<rect x="576" y="500" width="408" height="140" rx="10" fill="#141414"/>
+<text x="592" y="526" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li261-vmKL1 · Kali Linux (lan0)</text>
+<rect x="592" y="540" width="184" height="60" rx="6" fill="#FFFFFF" stroke="#141414" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="604" y="562" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
+<text x="604" y="580" font-size="11" fill="#555" text-anchor="start">:9100 · CPU, Disk</text>
+<rect x="784" y="540" width="184" height="60" rx="6" fill="#FFFFFF" stroke="#141414" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="796" y="562" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">filebeat</text>
+<text x="796" y="580" font-size="11" fill="#555" text-anchor="start">auth.log → Logstash LM2</text>
+<text x="592" y="624" font-size="11" fill="#D8D8D8" text-anchor="start">Test-Client, wird überwacht</text>
+<rect x="1036" y="210" width="518" height="380" rx="10" fill="#141414"/>
+<text x="1052" y="236" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li264-vmLM2 · LM2 · Kundenserver</text>
+<text x="1052" y="254" font-size="11" fill="#D8D8D8" text-anchor="start">192.168.120.60 · Ubuntu 26.04 · Docker · 1 CPU, 15 GB RAM</text>
+<rect x="1048" y="266" width="494" height="96" rx="8" fill="none" stroke="#5A5A5A" stroke-width="1.5"/>
+<text x="1060" y="286" font-size="11" fill="#9A9A9A" text-anchor="start" font-weight="bold">Webservice und Metriken</text>
+<rect x="1060" y="296" width="220" height="56" rx="6" fill="#FFE812"/>
+<text x="1072" y="318" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
+<text x="1072" y="336" font-size="11" fill="#3A3A2A" text-anchor="start">:9100 · wird von LM1 abgefragt</text>
+<rect x="1320" y="296" width="220" height="56" rx="6" fill="#FFE812"/>
+<text x="1332" y="318" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">zeiterfassung</text>
+<text x="1332" y="336" font-size="11" fill="#3A3A2A" text-anchor="start">:8080 · gunicorn · Volume /data</text>
+<rect x="1048" y="372" width="494" height="206" rx="8" fill="none" stroke="#5A5A5A" stroke-width="1.5"/>
+<text x="1060" y="392" font-size="11" fill="#9A9A9A" text-anchor="start" font-weight="bold">Compose-Stack saii-elk (Logs)</text>
+<rect x="1060" y="402" width="220" height="56" rx="6" fill="#FFE812"/>
+<text x="1072" y="424" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">logstash</text>
+<text x="1072" y="442" font-size="11" fill="#3A3A2A" text-anchor="start">:5044 · filtert, wählt Index</text>
+<rect x="1320" y="402" width="220" height="56" rx="6" fill="#FFE812"/>
+<text x="1332" y="424" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">filebeat</text>
+<text x="1332" y="442" font-size="11" fill="#3A3A2A" text-anchor="start">syslog, auth.log, Docker-Logs</text>
+<rect x="1060" y="482" width="220" height="56" rx="6" fill="#FFE812"/>
+<text x="1072" y="504" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">elasticsearch</text>
+<text x="1072" y="522" font-size="11" fill="#3A3A2A" text-anchor="start">:9200 · 3 Indizes logs-*</text>
+<rect x="1320" y="482" width="220" height="56" rx="6" fill="#FFE812"/>
+<text x="1332" y="504" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">kibana</text>
+<text x="1332" y="522" font-size="11" fill="#3A3A2A" text-anchor="start">:5601 · Data View logs-*</text>
+<line x1="1320" y1="430" x2="1282" y2="430" stroke="#FFE812" stroke-width="2" marker-end="url(#arY)"/>
+<line x1="1170" y1="460" x2="1170" y2="480" stroke="#FFE812" stroke-width="2" marker-end="url(#arY)"/>
+<line x1="1282" y1="510" x2="1318" y2="510" stroke="#FFE812" stroke-width="2" marker-end="url(#arY)"/>
+<rect x="1036" y="610" width="518" height="110" rx="10" fill="#141414"/>
+<text x="1052" y="636" font-size="14" fill="#FFE812" text-anchor="start" font-weight="bold">li261-vmKL2 · Kali Linux (dmz0)</text>
+<rect x="1048" y="646" width="244" height="60" rx="6" fill="#FFFFFF" stroke="#141414" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1060" y="668" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">node-exporter</text>
+<text x="1060" y="686" font-size="11" fill="#555" text-anchor="start">:9100 · CPU, Disk</text>
+<rect x="1300" y="646" width="242" height="60" rx="6" fill="#FFFFFF" stroke="#141414" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1312" y="668" font-size="13" fill="#141414" text-anchor="start" font-weight="bold">filebeat</text>
+<text x="1312" y="686" font-size="11" fill="#555" text-anchor="start">auth.log → Logstash LM2</text>
+<line x1="984" y1="327" x2="1060" y2="327" stroke="#141414" stroke-width="2" marker-end="url(#ar)"/>
+<text x="1010" y="320" font-size="10" fill="#555" text-anchor="middle">scrape</text>
 </svg>
