@@ -4,3 +4,7 @@ __pycache__/
 data/
 .DS_Store
 *.mov
+
+# Geheimnisse bleiben auf den VMs
+.env
+**/secrets/

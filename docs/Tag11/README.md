@@ -83,6 +83,18 @@ ist aus App-Log und Systemlog rekonstruiert (Screenshot `bilder/kibana-rootcause
 ## Sicherheit und Grenzen
 
 - **Elasticsearch und Kibana laufen ohne Anmeldung** (`xpack.security.enabled: false`). Deshalb ist Elasticsearch nur auf `127.0.0.1` erreichbar und Kibana nur auf einer Adresse im internen Netz. Beide dürfen so nicht ins Internet. Kibana in Version 9 weist selbst darauf hin («Your data is not secure»).
-- Die Zeiterfassung läuft auf LM2 mit den echten Benutzern und Buchungen vom Stand 13.11. (Export aus dem früheren k3s auf dem Homeserver). Die Zugangsdaten stehen nur in der `.env` auf LM2, nicht im Repo. Port 8080 ist nur an die DMZ-Adresse gebunden, die Anwendung ist nicht öffentlich erreichbar. Zeiten, die seit dem 13.11. auf der früheren Schul-VM erfasst wurden, sind mit dieser VM verloren gegangen.
+- Die Zeiterfassung läuft auf LM2 mit den echten Benutzern und Buchungen vom Stand 13.11. (Export aus dem früheren k3s auf dem Homeserver). Die Zugangsdaten stehen nur in der `.env` auf LM2, nicht im Repo. Port 8080 ist nur an die DMZ-Adresse gebunden. Von aussen ist die Anwendung über HTTPS erreichbar (Funnel auf Port 443, Login Pflicht, Cookie `Secure` durch `ZE_ENV: prod`). Kibana, Elasticsearch, Grafana, Prometheus und Mattermost sind bewusst nicht öffentlich. Zeiten, die seit dem 13.11. auf der früheren Schul-VM erfasst wurden, sind mit dieser VM verloren gegangen.
 - LM2 hat nur **1 CPU**. Der Stack startet dort langsam (Kibana rund 5 Minuten), läuft danach aber stabil.
-- Prometheus meldet den Ausfall der Zeiterfassung nicht, siehe Zeitleiste. Die Use Cases der Gruppe (Alarm nach Mattermost) setzen Mattermost, einen Webhook und `/metrics` in der App voraus. Das ist hier **nicht** umgesetzt.
+- Der Node Exporter allein meldet den Ausfall der Zeiterfassung nicht, siehe Zeitleiste. Dafür prüft jetzt ein Blackbox Exporter auf LM1 die Adresse `/ready` (Alert `ZeiterfassungNichtBereit`). Eine Auswertung von Latenz und Fehlerrate (`/metrics` in der App) gibt es weiterhin **nicht**.
+
+## Alarmierung nach Mattermost
+
+Prometheus (LM1) wertet die Regeln aus und gibt sie an den Alertmanager (LM1) weiter. Dieser schickt sie über einen Webhook an Mattermost (LM2, Kanal «Alerts», Compose-Stack in `mattermost/`). Der Webhook steht nur in `alertmanager/secrets/mattermost_webhook` auf LM1, nicht im Repo.
+
+Test am 20.11.2026: Container `saii-zeiterfassung` auf LM2 um 16:57:33 gestoppt, Blackbox-Probe schlug fehl, Alert ab 16:58:53 `firing`, Meldung «[CRITICAL] ZeiterfassungNichtBereit» in Mattermost um 16:58. Nach dem Start um 16:59:12 folgte die Meldung «[BEHOBEN]» um 16:59. Beleg: `bilder/mattermost-alerts.png`.
+
+![Mattermost](bilder/mattermost-alerts.png)
+
+## Kali-Hosts
+
+Konfiguration für Node Exporter und Filebeat auf KL1 und KL2: `kali-agents/`. Logstash nimmt sie auf Port 5044 an (`LOGSTASH_BIND` in der `.env` des ELK-Stacks).

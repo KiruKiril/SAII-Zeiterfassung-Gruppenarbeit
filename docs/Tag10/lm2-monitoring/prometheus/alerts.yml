@@ -44,3 +44,16 @@ groups:
           summary: "Festplatte auf LM2 ist fast voll"
           description: "Das Root-Dateisystem von LM2 ist seit mindestens zehn Minuten zu mehr als 85 Prozent belegt."
           runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag10/runbooks.md#lm2-festplatte-voll"
+
+  - name: zeiterfassung.rules
+    rules:
+      - alert: ZeiterfassungNichtBereit
+        expr: probe_success{job="zeiterfassung-ready"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Die Zeiterfassung auf LM2 ist nicht bereit"
+          description: "Die Adresse /ready antwortet seit mindestens einer Minute nicht mit 2xx."
+          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag10/runbooks.md#zeiterfassung-nicht-bereit"

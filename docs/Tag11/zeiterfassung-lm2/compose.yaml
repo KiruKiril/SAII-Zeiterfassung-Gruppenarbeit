@@ -5,12 +5,13 @@ name: saii-ze
 
 services:
   zeiterfassung:
-    image: ghcr.io/kirukiril/zeiterfassung:1.4
+    image: ghcr.io/kirukiril/zeiterfassung:${ZE_TAG:-1.4}
     container_name: saii-zeiterfassung
     restart: unless-stopped
     ports:
       - "${APP_BIND:-127.0.0.1}:8080:8080"
     environment:
+      ZE_ENV: prod
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY in .env setzen}
       ZE_USERS: ${ZE_USERS:?ZE_USERS in .env setzen}
     volumes:

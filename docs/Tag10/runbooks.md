@@ -42,3 +42,14 @@ Alert `LM2DiskAlmostFull` (warning): Root-Dateisystem seit zehn Minuten über 85
 4. Docker aufräumen, wenn es der Verursacher ist: `sudo docker system df`, danach gezielt `sudo docker image prune` (nichts löschen, was laufende Dienste brauchen; die Zeiterfassungs-Daten liegen unter `/var/lib/rancher/k3s/storage` und dürfen nicht gelöscht werden).
 5. Ursache dokumentieren.
 6. Prüfen, ob der Alert wieder auf *Resolved* wechselt.
+
+## Zeiterfassung nicht bereit
+
+Alert `ZeiterfassungNichtBereit` (critical): `/ready` auf LM2 antwortet seit einer Minute nicht mit 2xx.
+
+1. Auf LM2 prüfen: `sudo docker ps -a --filter name=saii-zeiterfassung`
+2. Log ansehen: `sudo docker logs --tail 50 saii-zeiterfassung`
+3. Gestoppt oder abgestürzt: `cd ~/zeiterfassung-lm2 && sudo docker compose up -d`
+4. Daten liegen im Volume `saii-ze_zeiterfassung-data`, nie mit `down -v` löschen.
+5. Nach dem Neustart wechselt der Alert innerhalb von zwei Minuten auf «Behoben».
+

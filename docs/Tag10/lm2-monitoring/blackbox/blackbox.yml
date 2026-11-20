@@ -1,0 +1,8 @@
+# Blackbox Exporter: prüft von aussen, ob eine Adresse mit 2xx antwortet.
+modules:
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: []
+      method: GET

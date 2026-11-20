@@ -2,6 +2,11 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
 rule_files:
   - /etc/prometheus/alerts.yml
 
@@ -25,3 +30,20 @@ scrape_configs:
         labels:
           environment: zentrale
           host: LM1
+
+  # Zeiterfassung auf LM2: antwortet /ready mit 2xx? (Anwendungsprüfung von aussen, Use Case 1)
+  - job_name: zeiterfassung-ready
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://192.168.120.60:8080/ready"]
+        labels:
+          host: LM2
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

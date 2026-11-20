@@ -1,0 +1,18 @@
+# Filebeat auf KL1 und KL2: schickt die SSH-Anmeldungen (auth.log) an Logstash auf LM2.
+filebeat.inputs:
+  - type: filestream
+    id: kali-auth
+    paths:
+      - /var/log/auth.log
+    fields:
+      log_source: kali-auth
+    fields_under_root: true
+
+processors:
+  - add_host_metadata: ~
+
+output.logstash:
+  hosts: ["192.168.120.60:5044"]
+
+logging.level: info
+setup.ilm.enabled: false

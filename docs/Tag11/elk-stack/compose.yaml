@@ -53,6 +53,7 @@ services:
       PIPELINE_WORKERS: "1"
     ports:
       - "127.0.0.1:9600:9600"   # Monitoring-API
+      - "${LOGSTASH_BIND:-127.0.0.1}:5044:5044"   # Beats-Eingang für Filebeat auf den Kali-Hosts
       - "127.0.0.1:5000:5000"   # Test-Eingang (JSON-Zeilen)
     volumes:
       - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
