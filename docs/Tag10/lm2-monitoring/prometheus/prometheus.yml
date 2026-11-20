@@ -10,9 +10,18 @@ scrape_configs:
     static_configs:
       - targets: ["prometheus:9090"]
 
+  # LM2 in der DMZ ist die überwachte Maschine «beim Kunden» (Job-Name aus den Folien)
   - job_name: lm2-node
     static_configs:
-      - targets: ["node-exporter:9100"]
+      - targets: ["192.168.120.60:9100"]
         labels:
           environment: kunde
           host: LM2
+
+  # LM1 (Monitoring-Zentrale) überwacht sich selbst
+  - job_name: lm1-node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          environment: zentrale
+          host: LM1

@@ -2,14 +2,13 @@
 
 Kurze Schritt-für-Schritt-Anleitungen zu den Alerts in
 [`lm2-monitoring/prometheus/alerts.yml`](lm2-monitoring/prometheus/alerts.yml).
-Zuständig: Team `platform`. Grafana: `http://100.67.246.61:3000`,
-Prometheus: `http://100.67.246.61:9090/alerts` (nur im Tailnet).
+Zuständig: Team `platform`. Grafana (Port 3000) und Prometheus (Port 9090, Seite `/alerts`) laufen auf LM1 und sind nur intern erreichbar.
 
 ## LM2 Node down
 Alert `LM2NodeDown` (critical): Prometheus erreicht den Node Exporter seit einer Minute nicht.
 
 1. In Prometheus unter *Status → Target health* prüfen, ob `lm2-node` auf DOWN steht.
-2. Auf LM2: `sudo docker compose ps`. Läuft `saii-node-exporter` nicht, mit `sudo docker compose start node-exporter` starten.
+2. Auf LM2: `sudo docker ps`. Läuft `saii-node-exporter` nicht, mit `sudo docker start saii-node-exporter` starten.
 3. Läuft der Container, aber das Target bleibt DOWN: `sudo docker logs saii-node-exporter` lesen.
 4. Ursache dokumentieren.
 5. Prüfen, ob der Alert wieder auf *Resolved* wechselt.

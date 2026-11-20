@@ -1,0 +1,88 @@
+# ELK-Stack für LM2 (dmz0): Filebeat → Logstash → Elasticsearch → Kibana
+# Starten:  cp .env.example .env  (Adressen anpassen), dann  docker compose up -d
+name: saii-elk
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.6
+    container_name: saii-elasticsearch
+    restart: unless-stopped
+    environment:
+      cluster.name: saii-elk
+      discovery.type: single-node
+      # Sicherheit aus: Der Port ist nur auf dem Host (127.0.0.1) erreichbar, nicht im Netz.
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.5.6
+    container_name: saii-kibana
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      TELEMETRY_OPTIN: "false"
+    ports:
+      - "${KIBANA_BIND:-127.0.0.1}:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:5601/api/status | grep -q '\"level\":\"available\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:9.5.6
+    container_name: saii-logstash
+    restart: unless-stopped
+    environment:
+      LS_JAVA_OPTS: "-Xms512m -Xmx512m"
+      XPACK_MONITORING_ENABLED: "false"
+      PIPELINE_WORKERS: "1"
+    ports:
+      - "127.0.0.1:9600:9600"   # Monitoring-API
+      - "127.0.0.1:5000:5000"   # Test-Eingang (JSON-Zeilen)
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ./logstash/templates:/usr/share/logstash/templates:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9600/ | grep -q '\"status\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.5.6
+    container_name: saii-filebeat
+    restart: unless-stopped
+    user: root
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/log:/host/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - filebeat-data:/usr/share/filebeat/data
+    depends_on:
+      logstash:
+        condition: service_healthy
+
+volumes:
+  elasticsearch-data:
+  filebeat-data:
