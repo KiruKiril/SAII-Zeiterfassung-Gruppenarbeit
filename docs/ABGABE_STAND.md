@@ -1,0 +1,98 @@
+# Stand Projektabgabe
+
+**Abgabe: Samstag, 09.01.2027 (Präsenz, Tag 17)** · Finaler Input zur Dokumentation: Freitag, 18.12.2026 (Tag 16, remote)
+Grundlage: `SAII_Projektabgabe_Checkliste.pdf` (Teams, Ordner TAG11) und Modulplan SAII HS2026.
+Offene Punkte sind GitHub-Issues im Milestone **«Projektabgabe 09.01.2027»**: <https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/milestone/1>
+
+> **Massstab der Checkliste:** Eine fremde Fachperson muss die Plattform ohne mündliche Zusatzinformation
+> prüfen, in Betrieb nehmen, betreiben und bei einem Fehler wiederherstellen können.
+> Alle Dateien liegen im Teams-Projektordner und verweisen auf **denselben finalen Release-Stand**.
+
+Stand: 27.11.2026 (nach Tag 12). Legende: ✅ erledigt · ⚠️ teilweise · ❌ offen
+
+## Offene Issues
+
+| # | Thema | Checkliste |
+|---|---|---|
+| [#1](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/1) | Backup und Restore mit Nachweis, RTO und RPO | 4 |
+| [#2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2) | Security-Scan, Risikoliste, Secrets und Berechtigungen | 4 |
+| [#3](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/3) | Härtung umsetzen (Modulplan Tag 12/13) | 4 |
+| [#4](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/4) | Use Cases UC2 bis UC5 alarmieren und testen | 3 |
+| [#5](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/5) | Architekturplan und Ports-Tabelle aktualisieren | 2 |
+| [#6](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/6) | Inbetriebnahme-Checkliste und Startanleitung für LM1/LM2 | 1, 2 |
+| [#7](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/7) | Abnahmetests und Abnahmeprotokoll | 2, 5 |
+| [#8](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/8) | Platform-Runbook, Known Issues und Eskalationswege | 3, 5 |
+| [#9](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/9) | Betriebsübergabeprotokoll mit Verantwortlichkeiten | 5 |
+| [#10](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/10) | Video Proof (Gruppe max. 5 min, Use Cases 1 min pro Person) | 6 |
+| [#11](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/11) | Gesamtdokument, Projektjournal und Teams-Ordnerstruktur | alle |
+| [#12](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/12) | Release-Tag, Secrets im Repo bereinigen, formale Endkontrolle | 1, Endkontrolle |
+
+Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf ✅ setzen.
+
+## 1 Projektstand und Quellcode
+
+| Punkt | Stand | Wo / Was fehlt |
+|---|---|---|
+| Repository-URL und finaler Release-Tag oder Commit-ID | ⚠️ | Repo ok, Tags bis `v1.3` (App). Finaler Tag für die Abgabe fehlt |
+| Vollständiger Quellcode, Compose- oder Kubernetes-Manifeste, Konfiguration | ✅ | `app/`, `k8s/`, `docs/Tag10–12/` |
+| Build- und Startanleitung mit Voraussetzungen | ⚠️ | `README.md` für App und k3s. Für die VM-Umgebung (LM1/LM2) fehlt eine zusammenhängende Anleitung |
+| Keine Passwörter, Tokens, privaten Schlüssel im Repo | ⚠️ | Secrets in `.gitignore`, aber Grafana-Demo-Passwort im Klartext in `docker-compose.yml` (Tag 10/12) und Demo-Zugänge in `CLAUDE.md` |
+
+## 2 Architektur und Inbetriebnahme
+
+| Punkt | Stand | Wo / Was fehlt |
+|---|---|---|
+| Netzwerk- und Architekturplan mit LAN, DMZ, Git und Datenflüssen | ⚠️ | `docs/Netzwerkplan.svg`, `docs/Tag10/architektur.svg`. Mattermost, ELK und die Alarmwege von Tag 11/12 fehlen noch |
+| Komponenten und Ports dokumentiert | ⚠️ | über die Tages-READMEs verteilt, keine Gesamttabelle |
+| Schrittweise Inbetriebnahmecheckliste | ❌ | |
+| Abnahmetests für App, Telemetrie, Alarmierung, Daten | ⚠️ | White-Box-Tests der Use Cases (Tag 11), App-Tests `app/test_app.py`. Gesamtes Abnahmeprotokoll fehlt |
+
+## 3 Betrieb und Observability
+
+| Punkt | Stand | Wo / Was fehlt |
+|---|---|---|
+| Grafana-Dashboard und Prometheus-Abfragen exportiert | ✅ | `docs/Tag10/lm2-monitoring/`, `docs/Tag12/lm1-monitoring/` |
+| ELK Data Views, gespeicherte Suchen, Dashboards | ⚠️ | Data View und 4 Suchen in `docs/Tag11/kibana/`. Kibana-Dashboard fehlt |
+| Mattermost-Routing mit Firing- und Resolved-Nachweis | ✅ | `docs/Tag12/README.md`, Screenshots `docs/bilder/tag12-*` |
+| Platform-Runbook mit Diagnose, Massnahmen, Erfolgskriterien | ⚠️ | `docs/Tag10/runbooks.md` und `docs/Tag12/runbooks.md`. Zu einem Runbook zusammenführen |
+| Alle 5 Use Cases alarmieren in Mattermost (Tag 12, «auf das nächste Mal») | ⚠️ | UC1 ✅ getestet · UC2, UC4 aktiv, Test offen · UC3 ❌ (kein k3s auf LM2) · UC5 ❌ (kein `/metrics`) |
+
+## 4 Security und Recovery
+
+| Punkt | Stand | Wo / Was fehlt |
+|---|---|---|
+| Security-Scan oder Policy-Finding mit Bewertung | ❌ | z. B. Trivy auf `ghcr.io/kirukiril/zeiterfassung:1.4` |
+| Secrets und Berechtigungen beschrieben | ⚠️ | einzeln erwähnt (Webhooks, `.env`, k8s-Secret), keine Gesamtübersicht |
+| Aktualisierte Risikoliste mit Massnahmen | ❌ | bekannt: Kibana/ES ohne Anmeldung, Grafana-Demo-Passwort, 1 CPU auf LM2 |
+| Backup-Verfahren, Restore-Nachweis, RTO- und RPO-Bewertung | ❌ | Volumes Zeiterfassung, Mattermost (Postgres), Elasticsearch. **Grösster offener Block** |
+| Härtung (Modulplan Tag 12/13) | ❌ | Härtungsmassnahmen dokumentieren und umsetzen |
+
+## 5 Incident und Übergabe
+
+| Punkt | Stand | Wo / Was fehlt |
+|---|---|---|
+| Incident Report mit Zeitlinie und Belegen (benotet) | ✅ | `docs/Tag12/incident-report.md`, zusätzlich `docs/Tag11/root-cause-zeitleiste.md` |
+| Known Issues und Eskalationswege | ❌ | |
+| Betriebsübergabeprotokoll mit Verantwortlichkeiten | ❌ | |
+| Ausgefülltes Abnahmeprotokoll | ❌ | |
+
+## 6 Video Proof (max. 5 min pro Gruppe)
+
+❌ noch nicht begonnen. Inhalt laut Checkliste: Commit/Release und Umgebung nennen, Deployment und App zeigen,
+Metrik, Logsuche und Mattermost-Alarm, Störung diagnostizieren, beheben und Resolved zeigen, Recovery oder Restore
+zeigen. Keine Secrets und keine echten Kundendaten (die Zeiterfassung auf LM2 hat echte Benutzer!).
+Zusätzlich verlangt Tag 12: Video-Proof max. 1 min pro Person zu den 5 Use Cases.
+
+## Formale Endkontrolle (kurz vor der Abgabe)
+
+- [ ] Dateinamen eindeutig
+- [ ] Links funktionieren mit den abgegebenen Berechtigungen (Repo öffentlich oder Dozentin eingeladen?)
+- [ ] Screenshots und Nachweise datiert und lesbar
+- [ ] Doku und Video beziehen sich auf denselben Release-Stand
+- [ ] Eine fremde Person kann die Übergabe ohne mündliche Zusatzinformation nachvollziehen
+
+## Geplanter Aufbau der Abgabe
+
+Ordnerstruktur im Teams-Projektordner gemäss Checkliste, dazu ein Hauptdokument (Word/PDF, aus Markdown im Repo erzeugt):
+`01 Projektdateien` (inkl. Projektjournal) · `02 Architektur` · `03 Inbetriebnahme` · `04 Betrieb und Runbooks` ·
+`05 Übergabe` (in der Vorlage nicht belegt) · `06 Security und Recovery` · `07 Incident Reports` · `08 Video`
