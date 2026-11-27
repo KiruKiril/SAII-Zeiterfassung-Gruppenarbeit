@@ -25,14 +25,11 @@ contactPoints:
           text: |-
             {{ range .Alerts }}**{{ .Annotations.summary }}**
             {{ .Annotations.description }}
-            | | |
-            |---|---|
-            | Status | {{ if eq .Status "firing" }}Firing{{ else }}Resolved{{ end }} |
-            | System | {{ .Labels.host }} · {{ .Labels.instance }} |
-            | Priorität | {{ .Labels.severity }} |
-            | Beginn (UTC) | {{ .StartsAt.UTC.Format "02.01.2006 15:04:05" }}{{ if eq .Status "resolved" }} · Ende {{ .EndsAt.UTC.Format "15:04:05" }}{{ end }} |
-            | Messwert / Schwelle | {{ .Annotations.messwert }} |
-            | Nächster Schritt | {{ .Annotations.naechster_schritt }} |
+            **Status:** {{ if eq .Status "firing" }}Firing{{ else }}Resolved{{ end }} · **Priorität:** {{ .Labels.severity }}
+            **System:** {{ .Labels.host }} · {{ .Labels.instance }}
+            **Beginn (UTC):** {{ .StartsAt.UTC.Format "02.01.2006 15:04:05" }}{{ if eq .Status "resolved" }} · **Ende:** {{ .EndsAt.UTC.Format "15:04:05" }}{{ end }}
+            **Messwert / Schwelle:** {{ .Annotations.messwert }}
+            **Nächster Schritt:** {{ .Annotations.naechster_schritt }}
             [Dashboard](http://100.91.131.48:3000/d/lm2-kundenmonitoring) · [Runbook]({{ .Annotations.runbook_url }})
             {{ end }}
 

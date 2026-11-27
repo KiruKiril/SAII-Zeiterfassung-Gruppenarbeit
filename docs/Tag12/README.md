@@ -38,7 +38,41 @@ Tag 10:   Prometheus-Regeln ─► Alertmanager ─► Webhook «Alertmanager» 
 | Kibana Rule ≥ 3 SSH-Fehlversuche in 5 min | ✅ | Rule «SSH: mind. 3 fehlgeschlagene Logins in 5 Min», gruppiert nach `source.ip` |
 | Nachricht mit Host, Benutzer, Quell-IP, Zeit, Runbook | ✅ | Tabelle pro Fehlversuch und Links zu Discover und Runbook |
 | Fehlversuche kontrolliert auslösen | ✅ | 15:44:48–55 vier Logins `angreifer@192.168.120.60` von LM1 · FIRING 15:45:26 · RESOLVED 15:50:26 |
-| Screenshots für Teams | ⏳ | noch aufnehmen: Mattermost #alerts, Grafana Contact Point/Policy/Rule-History, Kibana Rules |
+| Screenshots für Teams | ✅ | siehe Abschnitt «Screenshots» |
+
+## Screenshots
+
+### Mattermost: Kanal «alerts»
+Connector-Test, FIRING und RESOLVED von Grafana (UC1) und Kibana (SSH), dazu die Meldungen des Alertmanagers (Tag 10).
+Die Grafana-Nachrichten zeigen noch rohe `|`-Zeichen: Mattermost stellt Markdown-Tabellen in Anhängen (Slack-Format)
+nicht dar. Seit 16:16 schickt Grafana einfache Zeilen statt einer Tabelle.
+
+![Mattermost Kanal alerts](../bilder/tag12-mattermost-alerts.png)
+
+### Grafana: Contact Point
+«Mattermost alerts» vom Typ Slack, provisioniert und von zwei Policies verwendet.
+
+![Grafana Contact Point](../bilder/tag12-grafana-contactpoint.png)
+
+### Grafana: Notification Policy
+Default Policy als Auffangnetz, Child Policy mit `environment=dmz` und `team=saii`, gruppiert nach alertname, service, instance, 30 s / 5 min / 4 h.
+
+![Grafana Notification Policy](../bilder/tag12-grafana-policy.png)
+
+### Grafana: Verlauf der Regel UC1
+Pending 15:39:00 → Alerting 15:44:00 → Normal 15:47:30 während des kontrollierten Ausfalls.
+
+![Grafana UC1 History](../bilder/tag12-grafana-uc1-history.png)
+
+### Kibana: Rule SSH-Fehlversuche
+Elasticsearch-Query auf `logs-*`, jede Minute, Actions «Mattermost alerts» bei Statuswechsel (Firing und Recovered).
+
+![Kibana Rule SSH](../bilder/tag12-kibana-rule-ssh.png)
+
+### Kibana: Rule UC4 abgelehnte Zugriffe
+Elasticsearch-Query auf `logs-zeiterfassung-*` nach Status 401, 403 und 409.
+
+![Kibana Rule UC4](../bilder/tag12-kibana-rule-uc4.png)
 
 ## Entscheidungen
 

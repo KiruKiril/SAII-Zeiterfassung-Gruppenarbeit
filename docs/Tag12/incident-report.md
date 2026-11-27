@@ -29,10 +29,14 @@ Die Resolved-Meldung kam 2 min nach der Recovery, weil Grafana gelöste Alarme e
 Gruppenintervall verschickt.
 
 ## Belege
-- **Mattermost**, Kanal `alerts`: FIRING 15:44:30 und RESOLVED 15:49:30 von Grafana, zusätzlich die Tag-10-Meldungen des Alertmanagers (Screenshot noch aufnehmen: `../bilder/tag12-mattermost-grafana.png`).
-- **Grafana** (Zustandsverlauf der Regel): 14:39:00 UTC Normal → Pending, 14:44:00 Pending → Alerting, 14:47:30 Alerting → Normal. Anzeige unter Alerting → Alert rules → SAII → `UC1 Zeiterfassung nicht erreichbar` → History.
+- **Mattermost**, Kanal `alerts`: FIRING 15:44:30 und RESOLVED 15:49:30 von Grafana, zusätzlich die Tag-10-Meldungen des Alertmanagers (Screenshot [`tag12-mattermost-alerts.png`](../bilder/tag12-mattermost-alerts.png)).
+- **Grafana** (Zustandsverlauf der Regel): 14:39:00 UTC Normal → Pending, 14:44:00 Pending → Alerting, 14:47:30 Alerting → Normal. Screenshot [`tag12-grafana-uc1-history.png`](../bilder/tag12-grafana-uc1-history.png).
 - **Kibana** (Data View `logs-*`, 15:38–15:48): `sudo … docker stop saii-zeiterfassung` im Index `logs-lm2-system-*` um 15:38:33.0, im Index `logs-zeiterfassung-*` die Zeilen `Handling signal: term` und `Shutting down: Master`, um 15:47:15.2 `docker start` und `Listening at: http://0.0.0.0:8080`.
 - **Containerstatus**: nach dem Start `sudo docker ps --filter name=saii-zeiterfassung` → `Up`.
+
+![Grafana UC1 History](../bilder/tag12-grafana-uc1-history.png)
+
+![Mattermost Kanal alerts](../bilder/tag12-mattermost-alerts.png)
 
 ## Root Cause
 Der Container `saii-zeiterfassung` wurde von Hand gestoppt (Exit-Code 0, kein Absturz). Weil ein Betreiber ihn gestoppt hatte,
