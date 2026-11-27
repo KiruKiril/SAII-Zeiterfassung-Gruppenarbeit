@@ -1,0 +1,86 @@
+# Grafana Alert Rules für die Use Cases, die Prometheus messen kann (Tag 12)
+# UC 1 Zeiterfassung nicht erreichbar · UC 2 VM-Speicher auf LM2 läuft voll
+# Aufbau je Regel: A = Prometheus-Abfrage, B = letzter Wert, C = Schwelle (Bedingung)
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: usecases-lm2
+    folder: SAII
+    interval: 30s
+    rules:
+      - uid: uc1-zeiterfassung
+        title: UC1 Zeiterfassung nicht erreichbar
+        condition: C
+        for: 5m
+        noDataState: Alerting       # keine Messwerte = Probe kaputt = ebenfalls Alarm
+        execErrState: Alerting
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: probe_success{job="zeiterfassung-ready"}
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        labels:
+          environment: dmz
+          team: saii
+          service: zeiterfassung
+          host: LM2
+          severity: critical
+        annotations:
+          summary: Die Zeiterfassung auf LM2 antwortet nicht
+          description: /ready auf 192.168.120.60:8080 liefert seit mindestens 5 Minuten kein HTTP 200.
+          messwert: "probe_success = {{ $values.B.Value }} · Schwelle < 1 während 5 Min"
+          naechster_schritt: Container saii-zeiterfassung auf LM2 prüfen (docker ps, docker logs) und gemäss Runbook starten.
+          runbook_url: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag12/runbooks.md#uc1-zeiterfassung-nicht-erreichbar
+
+      - uid: uc2-lm2-disk
+        title: UC2 VM-Speicher auf LM2 läuft voll
+        condition: C
+        for: 10m
+        noDataState: NoData
+        execErrState: Alerting
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: 100 * (1 - node_filesystem_avail_bytes{job="lm2-node",mountpoint="/",fstype="ext4"} / node_filesystem_size_bytes{job="lm2-node",mountpoint="/",fstype="ext4"})
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [85] }
+        labels:
+          environment: dmz
+          team: saii
+          service: lm2-host
+          host: LM2
+          severity: warning
+        annotations:
+          summary: Das Root-Dateisystem von LM2 ist fast voll
+          description: Die Belegung von / auf LM2 liegt seit mindestens 10 Minuten über 85 %.
+          messwert: "Belegung = {{ humanize $values.B.Value }} % · Schwelle > 85 % während 10 Min"
+          naechster_schritt: Mit df -h und du -sh grosse Dateien finden, alte Logs und Docker-Reste (docker system df) aufräumen.
+          runbook_url: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag12/runbooks.md#uc2-vm-speicher-auf-lm2-läuft-voll

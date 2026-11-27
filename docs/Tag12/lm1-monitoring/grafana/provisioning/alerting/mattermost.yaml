@@ -1,0 +1,53 @@
+# Grafana Alerting → Mattermost (Tag 12)
+# Wird beim Start von Grafana eingelesen (Ordner provisioning/alerting).
+#
+# Die Webhook-URL steht NICHT hier, sondern in der Datei grafana/secrets/mattermost_webhook
+# auf LM1 (nicht im Repo). $__file{...} liest sie beim Start ein.
+#
+# Mattermost versteht das Slack-Format. Der Typ "webhook" von Grafana schickt ein eigenes JSON
+# ohne Feld "text", das Mattermost mit HTTP 400 ablehnt. Deshalb Typ "slack" mit der Mattermost-URL.
+#
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Mattermost alerts
+    receivers:
+      - uid: mattermost-alerts
+        type: slack
+        disableResolveMessage: false        # Resolved senden: Ja
+        settings:
+          url: $__file{/etc/grafana/secrets/mattermost_webhook}
+          username: Grafana
+          title: >-
+            {{ if eq .Status "firing" }}🔥 FIRING{{ else }}✅ RESOLVED{{ end }}
+            · {{ .CommonLabels.alertname }} · {{ .CommonLabels.service }} ({{ .CommonLabels.environment }})
+          text: |-
+            {{ range .Alerts }}**{{ .Annotations.summary }}**
+            {{ .Annotations.description }}
+            | | |
+            |---|---|
+            | Status | {{ if eq .Status "firing" }}Firing{{ else }}Resolved{{ end }} |
+            | System | {{ .Labels.host }} · {{ .Labels.instance }} |
+            | Priorität | {{ .Labels.severity }} |
+            | Beginn (UTC) | {{ .StartsAt.UTC.Format "02.01.2006 15:04:05" }}{{ if eq .Status "resolved" }} · Ende {{ .EndsAt.UTC.Format "15:04:05" }}{{ end }} |
+            | Messwert / Schwelle | {{ .Annotations.messwert }} |
+            | Nächster Schritt | {{ .Annotations.naechster_schritt }} |
+            [Dashboard](http://100.91.131.48:3000/d/lm2-kundenmonitoring) · [Runbook]({{ .Annotations.runbook_url }})
+            {{ end }}
+
+policies:
+  - orgId: 1
+    # Default Policy: Auffangnetz für alles, was zu keiner Child Policy passt
+    receiver: Mattermost alerts
+    group_by: [grafana_folder, alertname]
+    routes:
+      # Child Policy aus dem Kurs: Label environment = dmz und team = saii
+      - receiver: Mattermost alerts
+        object_matchers:
+          - [environment, "=", dmz]
+          - [team, "=", saii]
+        group_by: [alertname, service, instance]
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 4h
