@@ -1,0 +1,46 @@
+# Logsammler: liest Systemlogs und Docker-Logs von LM2 und sendet sie an Logstash (Port 5044)
+filebeat.inputs:
+  # Ubuntu-Systemlogs und SSH-Logs (auth.log)
+  - type: filestream
+    id: lm2-system
+    paths:
+      - /host/var/log/syslog
+      - /host/var/log/auth.log
+      - /host/var/log/kern.log
+    fields:
+      log_source: lm2-system
+    fields_under_root: true
+
+  # Logs aller Docker-Container (inklusive der Zeiterfassungs-App)
+  # (der frühere Input-Typ «container» entfällt in Filebeat 9, Ersatz: filestream mit Container-Parser)
+  - type: filestream
+    id: lm2-docker
+    paths:
+      - /var/lib/docker/containers/*/*.log
+    parsers:
+      - container: ~
+    fields:
+      log_source: lm2-docker
+    fields_under_root: true
+
+processors:
+  - add_host_metadata: ~
+  # ergänzt Containername, Container-ID und Image
+  - add_docker_metadata:
+      host: "unix:///var/run/docker.sock"
+  # Filebeat liest nicht seine eigenen Logs mit
+  - drop_event:
+      when:
+        equals:
+          container.name: saii-filebeat
+  - add_fields:
+      target: ""
+      fields:
+        environment: kunde
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+logging.level: info
+setup.ilm.enabled: false
+http.enabled: false

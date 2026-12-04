@@ -8,3 +8,6 @@ data/
 # Geheimnisse bleiben auf den VMs
 .env
 **/secrets/
+
+# vom Setup erzeugte Konfiguration (deploy/lm1/generated)
+generated/

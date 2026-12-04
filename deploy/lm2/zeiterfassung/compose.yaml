@@ -1,0 +1,21 @@
+# Zeiterfassung als Docker-Container auf LM2 (dmz0), zugleich Logquelle für den ELK-Stack.
+# Benutzer und Secret kommen aus deploy/lm2/.env (nicht im Repo), gestartet von setup.sh.
+# Die Daten liegen im Volume saii-ze_zeiterfassung-data.
+name: saii-ze
+
+services:
+  zeiterfassung:
+    image: ghcr.io/kirukiril/zeiterfassung:${ZE_TAG:-1.4}
+    container_name: saii-zeiterfassung
+    restart: unless-stopped
+    ports:
+      - "${APP_BIND:-127.0.0.1}:8080:8080"
+    environment:
+      ZE_ENV: prod
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY in .env setzen}
+      ZE_USERS: ${ZE_USERS:?ZE_USERS in .env setzen}
+    volumes:
+      - zeiterfassung-data:/data
+
+volumes:
+  zeiterfassung-data:

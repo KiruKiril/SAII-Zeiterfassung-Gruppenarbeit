@@ -35,8 +35,8 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 |---|---|---|
 | Repository-URL und finaler Release-Tag oder Commit-ID | ⚠️ | Repo ok, Tags bis `v1.3` (App). Finaler Tag für die Abgabe fehlt |
 | Vollständiger Quellcode, Compose- oder Kubernetes-Manifeste, Konfiguration | ✅ | `app/`, `k8s/`, `docs/Tag10–12/` |
-| Build- und Startanleitung mit Voraussetzungen | ⚠️ | `README.md` für App und k3s. Für die VM-Umgebung (LM1/LM2) fehlt eine zusammenhängende Anleitung |
-| Keine Passwörter, Tokens, privaten Schlüssel im Repo | ⚠️ | Secrets in `.gitignore`, aber Grafana-Demo-Passwort im Klartext in `docker-compose.yml` (Tag 10/12) und Demo-Zugänge in `CLAUDE.md` |
+| Build- und Startanleitung mit Voraussetzungen | ⚠️ | `README.md` für App und k3s, [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md) für LM1/LM2 (automatisiert mit `deploy/deploy.sh`). Lauf auf frischen VMs noch nicht getestet |
+| Keine Passwörter, Tokens, privaten Schlüssel im Repo | ⚠️ | In `deploy/` alles in `.env`/`secrets/` (Zufallswerte). Noch offen: Grafana-Demo-Passwort in `docs/Tag10/12` und Demo-Zugänge in `CLAUDE.md` |
 
 ## 2 Architektur und Inbetriebnahme
 
@@ -44,7 +44,7 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 |---|---|---|
 | Netzwerk- und Architekturplan mit LAN, DMZ, Git und Datenflüssen | ⚠️ | `docs/Netzwerkplan.svg`, `docs/Tag10/architektur.svg`. Mattermost, ELK und die Alarmwege von Tag 11/12 fehlen noch |
 | Komponenten und Ports dokumentiert | ⚠️ | über die Tages-READMEs verteilt, keine Gesamttabelle |
-| Schrittweise Inbetriebnahmecheckliste | ❌ | |
+| Schrittweise Inbetriebnahmecheckliste | ⚠️ | [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md) mit Abnahmetest. Nachweis durch einen Testlauf fehlt |
 | Abnahmetests für App, Telemetrie, Alarmierung, Daten | ⚠️ | White-Box-Tests der Use Cases (Tag 11), App-Tests `app/test_app.py`. Gesamtes Abnahmeprotokoll fehlt |
 
 ## 3 Betrieb und Observability

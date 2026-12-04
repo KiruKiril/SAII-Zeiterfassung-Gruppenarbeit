@@ -1,0 +1,102 @@
+# Inbetriebnahme LM1 und LM2
+
+Dieser Ordner ist der **aktuelle Betriebsstand**. Die Ordner `docs/Tag10–12/` sind die Nachweise der Kurstage und bleiben unverändert.
+
+| VM | Rolle | Dienste |
+|---|---|---|
+| **LM2** (DMZ, z. B. `192.168.120.60`) | Kundensystem | Zeiterfassung `:8080`, Mattermost `:8065`, Node Exporter `:9100`, ELK (Kibana `:5601`, Logstash `:5044`), Weiterleiter Kibana → Mattermost |
+| **LM1** (LAN, Verwaltung) | Monitoring-Zentrale | Prometheus `:9090`, Grafana `:3000`, Alertmanager, Blackbox, Node Exporter |
+
+## Voraussetzungen
+
+- Ubuntu mit Docker und Docker Compose Plugin, `python3`, `curl`. Der Benutzer darf `docker` direkt oder über `sudo` ausführen.
+- LM2 mit mindestens 4 GB RAM (Elasticsearch braucht 1 GB Heap).
+- Firewall: LM1 → LM2 auf den Ports 8080, 9100 und 8065 (Prometheus, Blackbox und Alarme nach Mattermost).
+- Zugang zu `ghcr.io/kirukiril/zeiterfassung` und Docker Hub/`docker.elastic.co`.
+- Admin-Rechner mit SSH-Zugang zu beiden VMs (Schlüssel, kein Passwort-Prompt), z. B. Einträge `vmlm1` und `vmlm2` in `~/.ssh/config`.
+
+## Inbetriebnahme in 3 Schritten
+
+```bash
+./deploy/deploy.sh vmlm1 vmlm2
+```
+Beim ersten Lauf legt das Skript auf jeder VM `~/saii-deploy/lm*/.env` aus der Vorlage an und hält an.
+
+**Adressen prüfen**: `LM2_IP` und `KIBANA_BIND` in `~/saii-deploy/lm2/.env`, `LM1_BIND` und `LM2_IP` in `~/saii-deploy/lm1/.env`.
+Passwörter leer lassen, das Skript erzeugt sie.
+
+```bash
+./deploy/deploy.sh vmlm1 vmlm2 --yes
+```
+
+Das Skript erledigt der Reihe nach:
+
+1. Dateien nach `~/saii-deploy` auf beide VMs kopieren. `.env` und `secrets/` werden nie überschrieben.
+2. **LM2**: Zufallspasswörter erzeugen, Admin der Zeiterfassung anlegen (Passwort in `secrets/ze_admin_password`), Zeiterfassung, Node Exporter und Mattermost starten.
+   Danach per `mmctl` Admin, Team, Kanal und die drei Webhooks (Alertmanager, Grafana, Kibana) anlegen.
+   Zum Schluss ELK starten, Data View und gespeicherte Suchen importieren, Kibana-Connector und Rules anlegen.
+   Dabei geht eine Testnachricht nach Mattermost.
+3. Die Webhook-Dateien von LM2 nach LM1 kopieren. Die URLs laufen nur durch die SSH-Pipe und werden nie angezeigt.
+4. **LM1**: Konfiguration mit den Adressen erzeugen (`generated/`), Monitoring-Stack starten, Prometheus-Ziele und Grafana-Regeln prüfen.
+
+Jede VM lässt sich auch einzeln einrichten: `~/saii-deploy/lm2/setup.sh --yes`, danach `~/saii-deploy/lm1/setup.sh --yes`.
+Alle Schritte sind wiederholbar: Bestehendes bleibt, Daten-Volumes werden nie gelöscht.
+
+## Zugriff vom Admin-Rechner (Tailscale)
+
+| Dienst | Adresse |
+|---|---|
+| Grafana | <http://100.91.131.48:3000> |
+| Prometheus | <http://100.91.131.48:9090> |
+| Kibana | <http://100.83.113.67:5601> |
+| Zeiterfassung | <https://li264-vmlm2.tail4f14cb.ts.net> (Tailscale Funnel) |
+| Mattermost | nur im DMZ-Netz, Tunnel: `ssh -N -L 8065:192.168.120.60:8065 vmlm2`, dann <http://localhost:8065> |
+
+## Abnahmetest
+
+| # | Prüfung | Erwartet |
+|---|---|---|
+| 1 | `curl http://<LM2_IP>:8080/ready` | HTTP 200 |
+| 2 | Login Zeiterfassung mit `admin` und dem Passwort aus `secrets/ze_admin_password` | Startseite, Admin-Menü |
+| 3 | Mattermost, Kanal `alerts` | «🧪 Connector-Test Kibana → Mattermost» |
+| 4 | Prometheus → Status → Targets | `lm2-node`, `lm1-node`, `zeiterfassung-ready`, `prometheus` alle UP |
+| 5 | Grafana → Alerting → Alert rules | UC1 und UC2 im Ordner SAII, Status Normal |
+| 6 | Kibana → Discover, Data View `logs-*` | aktuelle Logs von LM2 und der Zeiterfassung |
+| 7 | Ausfalltest: `sudo docker stop saii-zeiterfassung`, nach ~6 min `sudo docker start saii-zeiterfassung` | FIRING und RESOLVED von Grafana in `alerts` ([Incident Report](../docs/Tag12/incident-report.md)) |
+| 8 | 4 falsche SSH-Logins auf LM2 | FIRING «SSH-Login-Fehlversuche» von Kibana, nach 5 min RESOLVED |
+
+## Wo liegt was
+
+| Pfad (auf der VM unter `~/saii-deploy/`) | Inhalt | im Repo |
+|---|---|---|
+| `lm*/.env` | Adressen und Passwörter | nein |
+| `lm2/secrets/webhook_*`, `lm1/secrets/webhook_*` | Mattermost-Webhook-URLs | nein |
+| `lm2/secrets/ze_admin_password` | Startpasswort Admin der Zeiterfassung | nein |
+| `lm1/generated/` | Prometheus- und Grafana-Konfiguration mit Adressen, aus `lm1/templates/` | nein |
+| alles andere | Compose-Dateien, Konfiguration, Skripte | ja |
+
+Passwörter nachschlagen: `grep MM_ADMIN_PASSWORD ~/saii-deploy/lm2/.env` (nicht in Screenshots oder Videos zeigen).
+
+## Bestehende Umgebung übernehmen
+
+Die Compose-Projekte haben dieselben Namen wie die erste Installation (`saii-ze`, `saii-mm`, `saii-elk`, `monitoring`).
+Damit gelten die bestehenden Volumes mit Daten weiter. Vorher die alten Werte übernehmen, sonst passen die Passwörter nicht zu den Daten.
+Bei leerem `POSTGRES_PASSWORD` und vorhandener Datenbank bricht `setup.sh` deshalb ab.
+
+| Alt | Neu |
+|---|---|
+| LM2 `~/zeiterfassung-lm2/.env`: `SECRET_KEY`, `ZE_USERS` | `~/saii-deploy/lm2/.env` |
+| LM2 `~/mattermost/.env`: `POSTGRES_PASSWORD`, Admin-Passwort | `~/saii-deploy/lm2/.env` (`POSTGRES_PASSWORD`, `MM_ADMIN_PASSWORD`) |
+| LM2 `~/elk-stack/.env`: `KIBANA_ENCRYPTION_KEY`, `KIBANA_BIND` | `~/saii-deploy/lm2/.env` |
+| LM2 `~/elk-stack/secrets/mattermost_webhook` | `~/saii-deploy/lm2/secrets/webhook_kibana` |
+| LM1 `~/monitoring/grafana/secrets/mattermost_webhook` | `~/saii-deploy/lm2/secrets/webhook_grafana` |
+| LM1 `~/monitoring/alertmanager/secrets/mattermost_webhook` | `~/saii-deploy/lm2/secrets/webhook_alertmanager` |
+| Grafana-Passwort `saii-demo` (stand im Compose) | `GRAFANA_ADMIN_PASSWORD` in `~/saii-deploy/lm1/.env` |
+
+Fehlt eine Webhook-Datei, legt `setup.sh` den Webhook neu an oder verwendet einen bestehenden mit demselben Namen.
+
+## Grenzen
+
+- Kibana und Elasticsearch haben keine Anmeldung (Basic-Lizenz, `xpack.security` aus). Kibana nur im Tailnet oder lokal binden.
+- Die Filebeat-Agenten auf den Kali-Hosts gehören nicht dazu, siehe `docs/Tag11/kali-agents/`.
+- Die Prometheus-Regel `ZeiterfassungNichtBereit` (Tag 10) und die Grafana-Regel UC1 melden denselben Ausfall doppelt (bekannt, siehe Incident Report).
