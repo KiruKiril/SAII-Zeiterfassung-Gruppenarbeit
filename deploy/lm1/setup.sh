@@ -24,7 +24,7 @@ init_docker
 ensure_env
 if [[ $FRESH == 1 && $YES == 0 ]]; then
   ok ".env aus .env.example angelegt: $ENV_FILE"
-  warn "Bitte LM1_BIND und LM2_IP prüfen, dann erneut mit --yes starten."
+  warn "Bitte LM1_IP und LM2_IP prüfen, dann erneut mit --yes starten."
   exit 3
 fi
 
@@ -34,9 +34,11 @@ if [[ -z ${GRAFANA_ADMIN_PASSWORD:-} ]] && volume_exists monitoring_grafana-data
 fi
 fill_secret GRAFANA_ADMIN_PASSWORD
 load_env
-: "${LM1_BIND:?LM1_BIND fehlt in .env}" "${LM2_IP:?LM2_IP fehlt in .env}"
-export GRAFANA_URL=${GRAFANA_URL:-http://${LM1_BIND}:3000}
-runtime_env GRAFANA_URL
+: "${LM1_IP:?LM1_IP fehlt in .env}" "${LM2_IP:?LM2_IP fehlt in .env}"
+LM1_BIND=${LM1_BIND:-0.0.0.0}
+case $LM1_BIND in 100.*) warn "LM1_BIND=$LM1_BIND ist eine Tailscale-Adresse: Ohne Tailscale startet der Stack nicht. Empfohlen: 0.0.0.0" ;; esac
+export GRAFANA_URL=${GRAFANA_URL:-http://${LM1_IP}:3000}
+runtime_env LM1_BIND GRAFANA_URL
 
 # --- Webhooks von LM2 -------------------------------------------------------------------------
 for f in webhook_grafana webhook_alertmanager; do
@@ -55,12 +57,12 @@ ok "Konfiguration für LM2_IP=$LM2_IP in generated/ erzeugt"
 info "Monitoring-Stack"
 dc up -d --remove-orphans
 dc restart grafana prometheus alertmanager >/dev/null   # geänderte Konfiguration sicher einlesen
-wait_for 90 "Prometheus" curl -sf "http://${LM1_BIND}:9090/-/ready"
-wait_for 120 "Grafana" curl -sf "http://${LM1_BIND}:3000/api/health"
+wait_for 90 "Prometheus" curl -sf "http://${LM1_IP}:9090/-/ready"
+wait_for 120 "Grafana" curl -sf "http://${LM1_IP}:3000/api/health"
 
 # --- Prüfen -----------------------------------------------------------------------------------
 sleep 20   # erster Scrape
-curl -s "http://${LM1_BIND}:9090/api/v1/targets" | python3 -c '
+curl -s "http://${LM1_IP}:9090/api/v1/targets" | python3 -c '
 import json, sys
 bad = 0
 for t in json.load(sys.stdin)["data"]["activeTargets"]:
@@ -69,7 +71,7 @@ for t in json.load(sys.stdin)["data"]["activeTargets"]:
     print("  %s %-22s %-50s %s" % (mark, t["labels"]["job"], t["scrapeUrl"], h))
 if bad: print(f"  {bad} Ziel(e) nicht erreichbar: Firewall lan0 → dmz0 (Ports 8080, 9100) und LM2 prüfen")'
 
-rules=$(curl -s -u "admin:${GRAFANA_ADMIN_PASSWORD}" "http://${LM1_BIND}:3000/api/v1/provisioning/alert-rules" \
+rules=$(curl -s -u "admin:${GRAFANA_ADMIN_PASSWORD}" "http://${LM1_IP}:3000/api/v1/provisioning/alert-rules" \
         | python3 -c 'import json,sys
 try: print(", ".join(r["title"] for r in json.load(sys.stdin)))
 except Exception: print("")' || true)
@@ -80,6 +82,6 @@ echo
 ok "LM1 fertig"
 cat <<T
   Grafana     ${GRAFANA_URL}   (admin, Passwort GRAFANA_ADMIN_PASSWORD in .env)
-  Prometheus  http://${LM1_BIND}:9090
+  Prometheus  http://${LM1_IP}:9090
 T
 "${DOCKER[@]}" ps --filter name=saii- --format '  {{.Names}}\t{{.Status}}'
