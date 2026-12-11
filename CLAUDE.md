@@ -105,10 +105,54 @@ existiert noch nicht — es wird in AP 5 erstmals gebaut und gepusht.
 
 ## Zusammenarbeit
 
-`main` bleibt lauffähig. Jede Änderung über einen Branch `feature/<kurz>`
-oder `fix/<kurz>`, Review durch jemand anderen als den Autor, erst dann
-Merge. Secrets nie ins Repository. Kein Arbeitspaket gilt als fertig ohne
-Nachweis: Testlauf, Logzeile oder Screenshot.
+Drei Personen arbeiten gleichzeitig am Projekt, teils mit Claude Code. Diese
+Regeln gelten für **alle**, Menschen wie Claude.
+
+### Die fünf Regeln
+
+1. **`main` ist der Standard-Branch und bleibt lauffähig.** Niemand committet oder pusht direkt auf `main`.
+2. **Jede Änderung läuft über einen Branch und einen Pull Request** nach `main`, auch kleine Doku-Korrekturen.
+3. **Review durch jemand anderen als den Autor**, erst dann Merge. Wer reviewt, merged.
+4. **Nie Force-Push auf `main`, nie `main` umschreiben.** Den eigenen, noch nicht gemergten Branch nur mit `--force-with-lease` überschreiben (siehe «Saubere Historie»).
+5. **Secrets nie ins Repo.** Passwörter, Webhook-URLs und Schlüssel stehen nur in `.env` und `secrets/` auf den VMs.
+
+Kein Arbeitspaket gilt als fertig ohne Nachweis: Testlauf, Logzeile oder
+Screenshot, im PR oder unter `docs/`.
+
+### Ablauf
+
+```bash
+git switch main
+git pull --ff-only                       # immer vom aktuellen Stand ausgehen
+git switch -c feature/<kurz>             # oder fix/<kurz>
+# … ändern, testen …
+git add <dateien>
+git commit -S --signoff                  # Nachricht nach «Commit-Nachrichten» unten
+git push -u origin feature/<kurz>
+gh pr create --base main                 # oder auf GitHub «Compare & pull request»
+```
+
+- Ein Thema pro Branch und PR. Lieber zwei kleine PRs als einen grossen.
+- PR-Beschreibung: *Warum*, *Was*, *Nachweis*.
+- Ist `main` weitergelaufen: `git rebase origin/main`, dann mit
+  `--force-with-lease=<branch>:<erwarteter-sha>` pushen.
+- Nach dem Merge: Branch löschen, lokal `git switch main && git pull --ff-only`.
+- Zuständigkeit über Issues: Wer ein Issue anfängt, weist es sich zu
+  (Milestone «Projektabgabe 09.01.2027»).
+
+### Umgebung LM1/LM2
+
+Die VMs zeigen den Stand von `main`. Ausgerollt wird **nach dem Merge**:
+`./deploy/deploy.sh vmlm1 vmlm2 --yes`. Wer zum Testen einen Branch
+ausrollt, vermerkt das im PR. Änderungen von Hand auf den VMs gehen verloren,
+immer erst im Repo ändern.
+
+### Für Claude Code
+
+- Vor jeder Änderung `git fetch` und vom aktuellen `origin/main` aus einen
+  Branch anlegen. Die Historie kann sich durch andere geändert haben.
+- Jede Änderung endet als Pull Request nach `main`. Mergen nur, wenn die
+  Person es ausdrücklich sagt; Reviewer nicht ungefragt eintragen.
 
 ### Commit-Nachrichten
 
