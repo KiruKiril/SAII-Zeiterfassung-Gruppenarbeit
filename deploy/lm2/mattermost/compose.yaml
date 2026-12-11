@@ -25,7 +25,7 @@ services:
     environment:
       MM_SQLSETTINGS_DRIVERNAME: postgres
       MM_SQLSETTINGS_DATASOURCE: postgres://mattermost:${POSTGRES_PASSWORD}@postgres:5432/mattermost?sslmode=disable
-      MM_SERVICESETTINGS_SITEURL: http://${MM_BIND:-127.0.0.1}:8065
+      MM_SERVICESETTINGS_SITEURL: http://${LM2_IP:?LM2_IP in .env setzen}:8065
       MM_SERVICESETTINGS_ENABLEINCOMINGWEBHOOKS: "true"
       MM_SERVICESETTINGS_ENABLELOCALMODE: "true"
     ports:

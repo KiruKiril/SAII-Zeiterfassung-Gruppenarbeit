@@ -38,19 +38,27 @@ und auf den VMs unter `~/saii-deploy/`. Wie man die Umgebung neu aufbaut, steht 
 
 ## Zugriff
 
-Vom Admin-Rechner über Tailscale. Ein SSH-Schlüssel ist nötig, LM2 erreicht man über LM1 als Sprungserver
-(siehe `~/.ssh/config`, Einträge `vmlm1`/`vmlm2`).
+Alles läuft **ohne Tailscale**: Die VMs reden über LAN, Firewall und DMZ miteinander, und im Schulnetz sind die Dienste
+unter den LAN-/DMZ-Adressen erreichbar. Tailscale ist nur ein **Zusatz**, damit wir von unseren eigenen Geräten zugreifen können.
+Fällt Tailscale aus, laufen Überwachung und Alarme weiter.
 
-| Dienst | Adresse | Anmeldung |
+| Dienst | Im Schulnetz (LAN/DMZ) | Von unseren Geräten (Tailscale) |
 |---|---|---|
-| Grafana | <http://100.91.131.48:3000> | `admin`, Passwort `GRAFANA_ADMIN_PASSWORD` in `~/saii-deploy/lm1/.env` |
-| Prometheus | <http://100.91.131.48:9090> | keine |
-| Kibana | <http://100.83.113.67:5601> | keine (Basic-Lizenz) |
-| Zeiterfassung | <https://li264-vmlm2.tail4f14cb.ts.net> | Benutzer der App |
-| Mattermost | Tunnel `ssh -N -L 8065:192.168.120.60:8065 vmlm2`, dann <http://localhost:8065> | `MM_ADMIN_USER`/`MM_ADMIN_PASSWORD` in `~/saii-deploy/lm2/.env` |
+| Grafana | <http://192.168.110.60:3000> | <http://100.91.131.48:3000> |
+| Prometheus | <http://192.168.110.60:9090> | <http://100.91.131.48:9090> |
+| Kibana | <http://192.168.120.60:5601> | <http://100.83.113.67:5601> |
+| Mattermost | <http://192.168.120.60:8065> | <http://100.83.113.67:8065> |
+| Zeiterfassung | <http://192.168.120.60:8080> | <https://li264-vmlm2.tail4f14cb.ts.net> (Funnel, auch ohne Tailscale-Client) |
 
-Sind die VMs nicht erreichbar, in der VMware-Konsole `tailscale status` prüfen
-(siehe [Known Issues](#known-issues)).
+Die Links in den Alarmnachrichten zeigen auf die Adressen im Schulnetz.
+Der Funnel ist auf LM2 eingerichtet (`sudo tailscale funnel status`, Ziel `http://192.168.120.60:8080`) und bleibt über Neustarts bestehen.
+
+Anmeldungen: Grafana `admin` / `GRAFANA_ADMIN_PASSWORD` in `~/saii-deploy/lm1/.env`, Mattermost `MM_ADMIN_USER` / `MM_ADMIN_PASSWORD`
+in `~/saii-deploy/lm2/.env`, Kibana und Prometheus ohne Anmeldung. SSH: im Schulnetz direkt, von aussen über Tailscale
+(`~/.ssh/config`, Einträge `vmlm1`/`vmlm2`).
+
+Sind die VMs von unseren Geräten aus nicht erreichbar, in der VMware-Konsole `tailscale status` prüfen
+(siehe [Known Issues](#known-issues)). Der Betrieb selbst ist davon nicht betroffen.
 
 ---
 
@@ -234,9 +242,10 @@ Dafür gibt es keinen eigenen Alarm. Symptom: Kibana zeigt eine Rule als *Active
 | Problem | Auswirkung | Umgehung / Plan |
 |---|---|---|
 | Für einen Ausfall der Zeiterfassung melden sich der Alertmanager (1 min) und Grafana (5 min) | doppelte Nachrichten | Die Regel `ZeiterfassungNichtBereit` entfernen, sobald alle UCs in Grafana/Kibana laufen |
-| Kibana und Elasticsearch haben keine Anmeldung (Basic-Lizenz, `xpack.security` aus) | Wer Kibana im Tailnet erreicht, kann Rules ändern | Kibana nur im Tailnet binden, ES nur auf `127.0.0.1` ([Issue #2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2)) |
+| Kibana und Elasticsearch haben keine Anmeldung (Basic-Lizenz, `xpack.security` aus) | Wer Kibana erreicht, kann Rules ändern | Kibana nur aus LAN/Tailnet erreichbar (IPFire: keine Weiterleitung von wan0 auf 5601), ES nur auf `127.0.0.1` ([Issue #2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2)) |
 | Das Grafana-Admin-Passwort ist noch das Demo-Passwort aus Tag 10 | schwaches Passwort | Mit `grafana cli admin reset-admin-password` ändern und in `.env` nachführen |
-| Tailscale auf LM2 verliert die Verbindung zum Koordinationsserver | VMs vom Mac aus nicht erreichbar | In der VMware-Konsole `sudo systemctl restart tailscaled` ausführen |
+| Tailscale auf LM2 verliert die Verbindung zum Koordinationsserver | nur Zugriff von unseren Geräten und Funnel weg, Betrieb und Alarme laufen weiter | In der VMware-Konsole `sudo systemctl restart tailscaled` |
+| Alarm-Links zeigen auf Adressen im Schulnetz | Von zu Hause öffnen sie nicht direkt | Gleiche Seite über die Tailscale-Adresse öffnen (Tabelle [Zugriff](#zugriff)) |
 | LM2 hat 1 CPU | ELK-Start dauert mehrere Minuten, kurz CPU-Alarm möglich | Abwarten, siehe [LM2 CPU hoch](#lm2-cpu-hoch) |
 | UC3 (Pod-Ausfall) und UC5 (Fehlerrate 5xx) sind nicht umgesetzt | keine Alarme dafür | Auf LM2 läuft kein k3s, und die App hat kein `/metrics` ([Issue #4](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/4)) |
 | Die Liste der Rules in Kibana bleibt manchmal leer | Rules in der Oberfläche nicht sichtbar | Über *Stack Management → Rules* neu laden oder über die API abfragen |

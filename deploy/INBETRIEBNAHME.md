@@ -11,7 +11,9 @@ Dieser Ordner ist der **aktuelle Betriebsstand**. Die Ordner `docs/Tag10–12/` 
 
 - Ubuntu mit Docker und Docker Compose Plugin, `python3`, `curl`. Der Benutzer darf `docker` direkt oder über `sudo` ausführen.
 - LM2 mit mindestens 4 GB RAM (Elasticsearch braucht 1 GB Heap).
-- Firewall: LM1 → LM2 auf den Ports 8080, 9100 und 8065 (Prometheus, Blackbox und Alarme nach Mattermost).
+- Firewall (IPFire): LM1 → LM2 auf den Ports 8080, 9100 und 8065 (Prometheus, Blackbox und Alarme nach Mattermost).
+  Von aussen (wan0) **keine** Weiterleitung auf 5601 (Kibana hat keine Anmeldung) und 9200.
+- Tailscale ist optional (Zugriff von eigenen Geräten, Funnel für die Zeiterfassung).
 - Zugang zu `ghcr.io/kirukiril/zeiterfassung` und Docker Hub/`docker.elastic.co`.
 - Admin-Rechner mit SSH-Zugang zu beiden VMs (Schlüssel, kein Passwort-Prompt), z. B. Einträge `vmlm1` und `vmlm2` in `~/.ssh/config`.
 
@@ -22,7 +24,7 @@ Dieser Ordner ist der **aktuelle Betriebsstand**. Die Ordner `docs/Tag10–12/` 
 ```
 Beim ersten Lauf legt das Skript auf jeder VM `~/saii-deploy/lm*/.env` aus der Vorlage an und hält an.
 
-**Adressen prüfen**: `LM2_IP` und `KIBANA_BIND` in `~/saii-deploy/lm2/.env`, `LM1_BIND` und `LM2_IP` in `~/saii-deploy/lm1/.env`.
+**Adressen prüfen**: `LM2_IP` in `~/saii-deploy/lm2/.env`, `LM1_IP` und `LM2_IP` in `~/saii-deploy/lm1/.env`. Keine Tailscale-Adressen eintragen.
 Passwörter leer lassen, das Skript erzeugt sie.
 
 ```bash
@@ -42,15 +44,22 @@ Das Skript erledigt der Reihe nach:
 Jede VM lässt sich auch einzeln einrichten: `~/saii-deploy/lm2/setup.sh --yes`, danach `~/saii-deploy/lm1/setup.sh --yes`.
 Alle Schritte sind wiederholbar: Bestehendes bleibt, Daten-Volumes werden nie gelöscht.
 
-## Zugriff vom Admin-Rechner (Tailscale)
+## Zugriff
 
-| Dienst | Adresse |
-|---|---|
-| Grafana | <http://100.91.131.48:3000> |
-| Prometheus | <http://100.91.131.48:9090> |
-| Kibana | <http://100.83.113.67:5601> |
-| Zeiterfassung | <https://li264-vmlm2.tail4f14cb.ts.net> (Tailscale Funnel) |
-| Mattermost | nur im DMZ-Netz, Tunnel: `ssh -N -L 8065:192.168.120.60:8065 vmlm2`, dann <http://localhost:8065> |
+Alles läuft **ohne Tailscale**: Die VMs reden über LAN, Firewall und DMZ miteinander, und im Schulnetz sind die Dienste
+unter den LAN-/DMZ-Adressen erreichbar. Tailscale ist nur ein **Zusatz**, damit wir von unseren eigenen Geräten zugreifen können.
+Fällt Tailscale aus, laufen Überwachung und Alarme weiter.
+
+| Dienst | Im Schulnetz (LAN/DMZ) | Von unseren Geräten (Tailscale) |
+|---|---|---|
+| Grafana | <http://192.168.110.60:3000> | <http://100.91.131.48:3000> |
+| Prometheus | <http://192.168.110.60:9090> | <http://100.91.131.48:9090> |
+| Kibana | <http://192.168.120.60:5601> | <http://100.83.113.67:5601> |
+| Mattermost | <http://192.168.120.60:8065> | <http://100.83.113.67:8065> |
+| Zeiterfassung | <http://192.168.120.60:8080> | <https://li264-vmlm2.tail4f14cb.ts.net> (Funnel, auch ohne Tailscale-Client) |
+
+Die Links in den Alarmnachrichten zeigen auf die Adressen im Schulnetz.
+Der Funnel ist auf LM2 eingerichtet (`sudo tailscale funnel status`, Ziel `http://192.168.120.60:8080`) und bleibt über Neustarts bestehen.
 
 ## Abnahmetest
 
@@ -97,6 +106,6 @@ Fehlt eine Webhook-Datei, legt `setup.sh` den Webhook neu an oder verwendet eine
 
 ## Grenzen
 
-- Kibana und Elasticsearch haben keine Anmeldung (Basic-Lizenz, `xpack.security` aus). Kibana nur im Tailnet oder lokal binden.
+- Kibana und Elasticsearch haben keine Anmeldung (Basic-Lizenz, `xpack.security` aus). Kibana lauscht auf allen Schnittstellen von LM2; die IPFire darf Port 5601 nur aus dem LAN zulassen. Elasticsearch lauscht nur auf `127.0.0.1`.
 - Die Filebeat-Agenten auf den Kali-Hosts gehören nicht dazu, siehe `docs/Tag11/kali-agents/`.
 - Die Prometheus-Regel `ZeiterfassungNichtBereit` (Tag 10) und die Grafana-Regel UC1 melden denselben Ausfall doppelt (bekannt, siehe Incident Report).
