@@ -3,8 +3,9 @@
 Diese Datei wird beim Öffnen des Repos automatisch geladen und bringt jede
 neue Sitzung auf denselben Stand.
 
-**Antworte auf Deutsch.** Commits auf Deutsch: Betreffzeile knapp, Begründung
-im Rumpf — nicht nur *was*, sondern *warum*.
+**Antworte auf Deutsch.** Commits auf Deutsch nach Conventional Commits
+(siehe «Commit-Nachrichten» unten): Betreffzeile knapp, Begründung im Rumpf —
+nicht nur *was*, sondern *warum*.
 
 ---
 
@@ -108,3 +109,34 @@ existiert noch nicht — es wird in AP 5 erstmals gebaut und gepusht.
 oder `fix/<kurz>`, Review durch jemand anderen als den Autor, erst dann
 Merge. Secrets nie ins Repository. Kein Arbeitspaket gilt als fertig ohne
 Nachweis: Testlauf, Logzeile oder Screenshot.
+
+### Commit-Nachrichten
+
+Ab Dezember 2026 gilt [Conventional Commits](https://www.conventionalcommits.org/de/v1.0.0/).
+Ältere Commits bleiben, wie sie sind; die Historie wird nicht umgeschrieben.
+
+```
+<typ>[(scope)]: <betreff>
+
+<rumpf: was und warum>
+```
+
+| Typ | Wofür |
+|---|---|
+| `feat` | neue Funktion der Zeiterfassung oder der Umgebung |
+| `fix` | Fehlerbehebung |
+| `docs` | Doku, Tagesabgaben, Diagramme, Word- und PDF-Dateien |
+| `ci` | Build, Image, Deploy-Skripte (`deploy/`, `k8s/`), Pipelines |
+| `test` | Tests nachgeliefert oder angepasst |
+| `refactor` | Umbau ohne geänderte Wirkung |
+| `perf` | schneller oder sparsamer |
+| `style` | nur Formatierung |
+| `chore` | alles andere, z.B. `.gitignore`, Aufräumen |
+| `revert` | Commit zurücknehmen |
+
+- Scope optional und klein: `app`, `k8s`, `deploy`, `tag10`, `ze-3` …
+- Betreff klein, Imperativ, ohne Punkt: `fix(app): doppelten login nach zurück verhindern`
+- Ein Feature mit seinen Tests ist **ein** `feat`-Commit, kein separater `test`.
+- Releases: `ci(k8s): prod-overlay auf image 1.5 umstellen`
+- Kein «Add files via upload»: Dateien über einen Branch mit eigener
+  Nachricht hinzufügen, nicht über den Upload-Knopf auf GitHub.
