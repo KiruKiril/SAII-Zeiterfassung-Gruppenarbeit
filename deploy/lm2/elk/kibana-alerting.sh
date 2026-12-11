@@ -11,7 +11,7 @@
 set -euo pipefail
 
 KIBANA="${KIBANA:-http://127.0.0.1:5601}"
-RUNBOOK="https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag12/runbooks.md"
+RUNBOOK="https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md"
 H=(-s -H 'kbn-xsrf: tag12' -H 'Content-Type: application/json')
 
 # --- alte Objekte entfernen ---
@@ -69,9 +69,9 @@ ssh = rule(
   "{{context.value}} fehlgeschlagene SSH-Logins in 5 Min (Schwelle ≥ 3) · Priorität: warning · erkannt {{context.date}}\n\n"
   "| Zeit (UTC) | Host | Benutzer | Quell-IP |\n|---|---|---|---|\n"
   "{{#context.hits}}| {{_source.@timestamp}} | {{_source.host.name}} | {{_source.user.name}} | {{_source.source.ip}} |\n{{/context.hits}}"
-  "\nNächster Schritt: Quelle prüfen, bei Angriff IP sperren. [Kibana Discover]({{{context.link}}}) · [Runbook]("+rb+"#ssh-fehlgeschlagene-logins)",
+  "\nNächster Schritt: Quelle prüfen, bei Angriff IP sperren. [Kibana Discover]({{{context.link}}}) · [Runbook]("+rb+"#ssh-fehlversuche)",
   "✅ **RESOLVED · SSH-Login-Fehlversuche** · Quell-IP **{{alert.id}}**\n"
-  "In den letzten 5 Min weniger als 3 Fehlversuche. [Runbook]("+rb+"#ssh-fehlgeschlagene-logins)")
+  "In den letzten 5 Min weniger als 3 Fehlversuche. [Runbook]("+rb+"#ssh-fehlversuche)")
 
 uc4 = rule(
   "UC4: mind. 5 abgelehnte Zugriffe derselben IP in 10 Min","uc4","logs-zeiterfassung-*",
@@ -81,9 +81,9 @@ uc4 = rule(
   "{{context.value}} abgelehnte Anfragen (401/403/409) in 10 Min (Schwelle ≥ 5) · Priorität: warning · erkannt {{context.date}}\n\n"
   "| Zeit (UTC) | Status | Methode | Pfad | Quell-IP |\n|---|---|---|---|---|\n"
   "{{#context.hits}}| {{_source.@timestamp}} | {{_source.http.response.status_code}} | {{_source.http.request.method}} | {{_source.url.path}} | {{_source.source.ip}} |\n{{/context.hits}}"
-  "\nNächster Schritt: Quelle und Benutzer prüfen. [Kibana Discover]({{{context.link}}}) · [Runbook]("+rb+"#uc4-auffällig-viele-abgelehnte-zugriffe)",
+  "\nNächster Schritt: Quelle und Benutzer prüfen. [Kibana Discover]({{{context.link}}}) · [Runbook]("+rb+"#abgelehnte-zugriffe)",
   "✅ **RESOLVED · UC4 Abgelehnte Zugriffe** · Quell-IP **{{alert.id}}**\n"
-  "In den letzten 10 Min weniger als 5 abgelehnte Anfragen. [Runbook]("+rb+"#uc4-auffällig-viele-abgelehnte-zugriffe)")
+  "In den letzten 10 Min weniger als 5 abgelehnte Anfragen. [Runbook]("+rb+"#abgelehnte-zugriffe)")
 
 for r in (ssh,uc4): print(json.dumps(r,ensure_ascii=False))
 P

@@ -54,7 +54,7 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 | Grafana-Dashboard und Prometheus-Abfragen exportiert | ✅ | `docs/Tag10/lm2-monitoring/`, `docs/Tag12/lm1-monitoring/` |
 | ELK Data Views, gespeicherte Suchen, Dashboards | ⚠️ | Data View und 4 Suchen in `docs/Tag11/kibana/`. Kibana-Dashboard fehlt |
 | Mattermost-Routing mit Firing- und Resolved-Nachweis | ✅ | `docs/Tag12/README.md`, Screenshots `docs/bilder/tag12-*` |
-| Platform-Runbook mit Diagnose, Massnahmen, Erfolgskriterien | ⚠️ | `docs/Tag10/runbooks.md` und `docs/Tag12/runbooks.md`. Zu einem Runbook zusammenführen |
+| Platform-Runbook mit Diagnose, Massnahmen, Erfolgskriterien | ✅ | [`docs/RUNBOOK.md`](RUNBOOK.md): Betrieb, alle Alarme, Known Issues, Eskalation. UC3/UC5 fehlen mit den Use Cases |
 | Alle 5 Use Cases alarmieren in Mattermost (Tag 12, «auf das nächste Mal») | ⚠️ | UC1 ✅ getestet · UC2, UC4 aktiv, Test offen · UC3 ❌ (kein k3s auf LM2) · UC5 ❌ (kein `/metrics`) |
 
 ## 4 Security und Recovery
@@ -72,7 +72,7 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 | Punkt | Stand | Wo / Was fehlt |
 |---|---|---|
 | Incident Report mit Zeitlinie und Belegen (benotet) | ✅ | `docs/Tag12/incident-report.md`, zusätzlich `docs/Tag11/root-cause-zeitleiste.md` |
-| Known Issues und Eskalationswege | ❌ | |
+| Known Issues und Eskalationswege | ✅ | [`docs/RUNBOOK.md`](RUNBOOK.md#known-issues) |
 | Betriebsübergabeprotokoll mit Verantwortlichkeiten | ❌ | |
 | Ausgefülltes Abnahmeprotokoll | ❌ | |
 

@@ -1,5 +1,7 @@
 # Runbooks Tag 12: Alarme in Mattermost
 
+> **Nachweis-Stand des Kurstags.** Gültig ist das zusammengeführte [Platform-Runbook](../RUNBOOK.md); Pfade wie `~/zeiterfassung-lm2` oder `~/elk-stack` gelten seit dem 04.12.2026 nicht mehr (jetzt `~/saii-deploy`).
+
 Jede Alarmnachricht in Mattermost (Team `brandstifter`, Kanal `alerts`) verlinkt auf einen Abschnitt hier.
 Aufbau pro Runbook: **Prüfschritte → sichere Massnahme → Erfolgskriterium.**
 

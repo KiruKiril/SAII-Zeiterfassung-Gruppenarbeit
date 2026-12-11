@@ -1,5 +1,7 @@
 # Runbooks LM2
 
+> **Nachweis-Stand des Kurstags.** Gültig ist das zusammengeführte [Platform-Runbook](../RUNBOOK.md); Pfade wie `~/zeiterfassung-lm2` oder `~/elk-stack` gelten seit dem 04.12.2026 nicht mehr (jetzt `~/saii-deploy`).
+
 Kurze Schritt-für-Schritt-Anleitungen zu den Alerts in
 [`lm2-monitoring/prometheus/alerts.yml`](lm2-monitoring/prometheus/alerts.yml).
 Zuständig: Team `platform`. Grafana (Port 3000) und Prometheus (Port 9090, Seite `/alerts`) laufen auf LM1 und sind nur intern erreichbar.

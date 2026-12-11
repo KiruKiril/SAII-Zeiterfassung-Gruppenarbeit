@@ -1,0 +1,257 @@
+# Platform-Runbook Zeiterfassung (Smartlearn-Umgebung LM1/LM2)
+
+Das ist das gültige Runbook für Betrieb und Störungen. Es fasst die Runbooks von Tag 10 und Tag 12 zusammen
+und ergänzt Betrieb, Known Issues und Eskalation. Die Alarmnachrichten in Mattermost verlinken auf die Abschnitte
+unter [Alarme](#alarme).
+
+Aufbau pro Alarm: **Prüfschritte → sichere Massnahme → Erfolgskriterium.**
+Goldene Regel: **Nie `docker compose down -v` und nie Volumes löschen.** Darin liegen die Buchungen,
+die Mattermost-Datenbank und die Logs.
+
+## Inhalt
+- [Überblick](#überblick)
+- [Zugriff](#zugriff)
+- [Betrieb](#betrieb): Status, Start und Stopp, Update, Logs, Backup
+- [Alarme](#alarme)
+- [Known Issues](#known-issues)
+- [Eskalation](#eskalation)
+
+---
+
+## Überblick
+
+| VM | Netz | Dienste (Container) |
+|---|---|---|
+| **LM1** `li264-vmLM1` | LAN `192.168.110.60`, Tailscale `100.91.131.48` | Prometheus, Grafana, Alertmanager, Blackbox, Node Exporter |
+| **LM2** `li264-vmLM2` | DMZ `192.168.120.60`, Tailscale `100.83.113.67` | Zeiterfassung, Mattermost + PostgreSQL, Elasticsearch, Kibana, Logstash, Filebeat, Weiterleiter, Node Exporter |
+
+Beide VMs laufen in der Smartlearn-Umgebung der Schule (VMware). Die Konfiguration liegt im Repo unter [`deploy/`](../deploy/)
+und auf den VMs unter `~/saii-deploy/`. Wie man die Umgebung neu aufbaut, steht in [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md).
+
+**Alarmwege** (alle in Mattermost, Team `brandstifter`, Kanal `alerts`):
+
+| Absender | Weg | Regeln |
+|---|---|---|
+| Grafana | Prometheus → Grafana Alert Rule → Policy `environment=dmz, team=saii` → Webhook | UC1, UC2 in `deploy/lm1/templates/usecases.yaml` |
+| Alertmanager | Prometheus-Regeln → Alertmanager → Webhook | `deploy/lm1/prometheus/alerts.yml` |
+| Kibana | Kibana Rule → Index `saii-alerts` → `saii-mm-forwarder` → Webhook | SSH, UC4 in `deploy/lm2/elk/kibana-alerting.sh` |
+
+## Zugriff
+
+Vom Admin-Rechner über Tailscale. Ein SSH-Schlüssel ist nötig, LM2 erreicht man über LM1 als Sprungserver
+(siehe `~/.ssh/config`, Einträge `vmlm1`/`vmlm2`).
+
+| Dienst | Adresse | Anmeldung |
+|---|---|---|
+| Grafana | <http://100.91.131.48:3000> | `admin`, Passwort `GRAFANA_ADMIN_PASSWORD` in `~/saii-deploy/lm1/.env` |
+| Prometheus | <http://100.91.131.48:9090> | keine |
+| Kibana | <http://100.83.113.67:5601> | keine (Basic-Lizenz) |
+| Zeiterfassung | <https://li264-vmlm2.tail4f14cb.ts.net> | Benutzer der App |
+| Mattermost | Tunnel `ssh -N -L 8065:192.168.120.60:8065 vmlm2`, dann <http://localhost:8065> | `MM_ADMIN_USER`/`MM_ADMIN_PASSWORD` in `~/saii-deploy/lm2/.env` |
+
+Sind die VMs nicht erreichbar, in der VMware-Konsole `tailscale status` prüfen
+(siehe [Known Issues](#known-issues)).
+
+---
+
+## Betrieb
+
+### Status
+```bash
+ssh vmlm2 'sudo docker ps --format "{{.Names}}\t{{.Status}}"'
+ssh vmlm1 'sudo docker ps --format "{{.Names}}\t{{.Status}}"'
+```
+Erwartet: LM2 hat 9 Container, LM1 hat 5, alle `Up`, und die mit Healthcheck sind `(healthy)`. Prometheus → *Status → Targets*: alle 4 Ziele UP.
+
+### Start und Stopp
+Alle Container haben `restart: unless-stopped` und starten nach einem Neustart der VM von selbst.
+Von Hand gestoppte Container startet Docker nicht neu, die müssen wieder gestartet werden.
+
+```bash
+# alles einrichten bzw. auf den Stand im Repo bringen (wiederholbar)
+./deploy/deploy.sh vmlm1 vmlm2 --yes
+
+# einzelner Dienst auf LM2, z. B. Zeiterfassung
+ssh vmlm2 'cd ~/saii-deploy/lm2 && sudo docker compose --env-file .env --env-file generated/runtime.env -f zeiterfassung/compose.yaml up -d'
+```
+Die Compose-Projekte heissen: `saii-ze` (Zeiterfassung), `saii-mm` (Mattermost), `saii-elk` (ELK) auf LM2 und `monitoring` auf LM1.
+
+### Update
+- **Neue App-Version:** Image bauen und nach `ghcr.io/kirukiril/zeiterfassung:<tag>` pushen. Danach auf LM2 in `~/saii-deploy/lm2/.env` `ZE_TAG` setzen und `~/saii-deploy/lm2/setup.sh --yes` ausführen.
+  Kontrolle: `/ready` = 200. Für einen Rollback den alten Tag eintragen und das Setup erneut ausführen. Die Daten im Volume bleiben unverändert.
+- **Konfiguration** (Regeln, Compose): im Repo ändern, committen, `./deploy/deploy.sh vmlm1 vmlm2 --yes`.
+- **Grafana-Regeln** werden beim Start von Grafana eingelesen. `setup.sh` auf LM1 startet Grafana dafür neu.
+
+### Logs
+- Kibana → Discover, Data View `logs-*`:
+  - `logs-zeiterfassung-*` (App)
+  - `logs-lm2-system-*` (syslog, auth.log)
+  - `logs-lm2-docker-*` (übrige Container)
+- Gespeicherte Suchen: «Zeiterfassung – Fehler und Warnungen», «LM2 – fehlgeschlagene SSH-Logins», «Root-Cause Zeiterfassung-Ausfall».
+- Direkt: `sudo docker logs --tail 50 <container>`.
+
+### Backup
+**Noch offen** ([Issue #1](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/1)).
+Zu sichernde Volumes:
+- `saii-ze_zeiterfassung-data` (Buchungen, `users.jsonl`)
+- `saii-mm_postgres-data` (Mattermost)
+- `saii-elk_elasticsearch-data` (Logs, kann man notfalls verlieren)
+- auf LM1 `monitoring_grafana-data`
+
+Dazu die Dateien `~/saii-deploy/*/.env` und `secrets/`.
+
+---
+
+## Alarme
+
+### Zeiterfassung nicht erreichbar
+Ausgelöst von:
+- **Grafana** `UC1 Zeiterfassung nicht erreichbar` (critical, 5 min)
+- **Alertmanager** `ZeiterfassungNichtBereit` (critical, 1 min)
+
+Beide gehen aus von `probe_success` der Blackbox-Probe auf `http://192.168.120.60:8080/ready`.
+
+**Prüfschritte**
+1. Grafana → *Alerting → Alert rules*: Zustand prüfen. Im Dashboard «LM2 Kundenmonitoring» den Verlauf ansehen.
+2. Von LM1 aus: `curl -s -o /dev/null -w '%{http_code}\n' http://192.168.120.60:8080/ready`
+3. Auf LM2:
+   - `sudo docker ps -a --filter name=saii-zeiterfassung`
+   - `sudo docker logs --tail 50 saii-zeiterfassung`
+4. In Kibana im Zeitraum des Alarms suchen: `service.name: zeiterfassung` sowie `docker stop` in `logs-lm2-system-*`. So sieht man, ob der Container gestoppt wurde oder abgestürzt ist.
+5. Lauscht der Container nur auf `127.0.0.1` (Spalte PORTS)? Dann fehlt `generated/runtime.env`. Abhilfe: `setup.sh` erneut ausführen.
+
+**Sichere Massnahme:** `ssh vmlm2 '~/saii-deploy/lm2/setup.sh --yes --skip-elk'`. Das startet den Container mit der richtigen Adresse.
+Alternativ startet `sudo docker start saii-zeiterfassung` den bestehenden Container.
+
+**Erfolgskriterium:** `/ready` liefert 200, und Mattermost zeigt `✅ RESOLVED · UC1` sowie `[BEHOBEN] ZeiterfassungNichtBereit`.
+
+### LM2 Node down
+Alertmanager `LM2NodeDown` (critical): Prometheus erreicht den Node Exporter auf `192.168.120.60:9100` seit einer Minute nicht.
+
+**Prüfschritte**
+1. Prometheus → *Status → Targets*: Steht `lm2-node` auf DOWN?
+2. Ist LM2 überhaupt erreichbar (`ssh vmlm2`)? Wenn nicht, ist die ganze VM betroffen → [Eskalation](#eskalation).
+3. Auf LM2: `sudo docker ps -a --filter name=saii-node-exporter`, dazu `sudo docker logs saii-node-exporter`.
+
+**Sichere Massnahme:** `sudo docker start saii-node-exporter`.
+
+**Erfolgskriterium:** Das Target ist UP, und Mattermost zeigt `[BEHOBEN] LM2NodeDown`.
+
+### LM2 RAM hoch
+Alertmanager `LM2HighMemoryUsage` (warning): RAM-Auslastung seit 5 Minuten über 85 %.
+
+**Prüfschritte**
+1. Grafana: Seit wann steigt der RAM-Verbrauch, und wie schnell?
+2. Auf LM2:
+   - `free -h`
+   - `sudo docker stats --no-stream`
+   - `ps aux --sort=-%mem | head`
+
+   Meist ist es Elasticsearch (1 GB Heap) oder Logstash.
+
+**Sichere Massnahme:** Den verursachenden Container gezielt neu starten (`sudo docker restart <name>`), zuerst einen nicht kritischen wie Logstash oder Kibana.
+Die Ursache dokumentieren.
+
+**Erfolgskriterium:** Auslastung unter 85 %, Mattermost zeigt `[BEHOBEN]`.
+
+### LM2 CPU hoch
+Alertmanager `LM2HighCpuUsage` (warning): CPU seit 5 Minuten über 85 %. LM2 hat nur 1 CPU. Nach einem Start des ELK-Stacks ist eine hohe Last für einige Minuten normal.
+
+**Prüfschritte:** Verlauf in Grafana, dazu auf LM2 `top` und `sudo docker stats --no-stream`.
+
+**Sichere Massnahme:** Abwarten, falls ELK gerade startet. Sonst den Verursacher gezielt neu starten. Die Ursache dokumentieren.
+
+**Erfolgskriterium:** CPU unter 85 %, Mattermost zeigt `[BEHOBEN]`.
+
+### LM2 Festplatte voll
+Ausgelöst von:
+- **Grafana** `UC2 VM-Speicher auf LM2 läuft voll` (warning, 10 min)
+- **Alertmanager** `LM2DiskAlmostFull` (warning)
+
+Bedingung: `/` auf LM2 ist über 85 % belegt.
+
+**Prüfschritte**
+1. Grafana, Gauge «LM2 Festplatte /»: aktueller Wert und Trend.
+2. Auf LM2:
+   - `df -h /`
+   - `sudo du -xh / --max-depth=2 2>/dev/null | sort -h | tail -15`
+3. Docker-Anteil: `sudo docker system df`. Grösste Elasticsearch-Indizes: `curl -s 'localhost:9200/_cat/indices?v&s=store.size:desc' | head`
+
+**Sichere Massnahme**
+- Testdateien aus dem White-Box-Test (`fallocate`) löschen.
+- Unbenutzte Images entfernen: `sudo docker image prune`.
+- Alte Log-Indizes gezielt löschen, zum Beispiel `curl -X DELETE localhost:9200/logs-lm2-docker-2026.11.20`.
+- **Nicht löschen:** die Volumes `saii-ze_*`, `saii-mm_*` und `saii-elk_elasticsearch-data`.
+
+**Erfolgskriterium:** Belegung unter 85 %, Mattermost zeigt `✅ RESOLVED · UC2`.
+
+### SSH Fehlversuche
+Kibana `SSH: mind. 3 fehlgeschlagene Logins in 5 Min`: mindestens 3-mal `event.action: ssh-login` mit `event.outcome: failure` von derselben Quell-IP.
+
+**Prüfschritte**
+1. Host, Benutzer und Quell-IP aus der Mattermost-Nachricht lesen.
+2. In Kibana Discover nach `event.action: "ssh-login" and source.ip: "<IP>"` suchen. Folgt danach ein `success`, war der Angriff womöglich erfolgreich.
+3. Ist die IP bekannt? `192.168.110.60` ist LM1, `192.168.110.x` das LAN (Kali-Clients).
+
+**Sichere Massnahme**
+- Bekannte Quelle, etwa ein Test oder ein vergessenes Passwort: die Person informieren und den Vorfall dokumentieren.
+- Unbekannte Quelle: die IP an der Firewall sperren.
+- Bei `success` nach den Fehlversuchen: das Passwort des Benutzers ändern und `last` sowie `journalctl -u ssh` prüfen.
+
+**Erfolgskriterium:** Keine neuen Fehlversuche. Nach 5 Minuten zeigt Mattermost `✅ RESOLVED · SSH-Login-Fehlversuche`.
+
+### Abgelehnte Zugriffe
+Kibana `UC4: mind. 5 abgelehnte Zugriffe derselben IP in 10 Min`: mindestens 5 Antworten 401, 403 oder 409 der Zeiterfassung an dieselbe Quell-IP.
+
+**Prüfschritte**
+1. Quell-IP und Pfade aus der Nachricht lesen.
+2. In Kibana nach `service.name: zeiterfassung and http.response.status_code >= 400 and source.ip: "<IP>"` suchen.
+3. Einordnen:
+   - 409 auf `/aus` bedeutet Ausstempeln ohne vorheriges Einstempeln, also einen Bedienfehler.
+   - Gehäufte 401 oder 403 deuten auf Rateversuche.
+
+**Sichere Massnahme**
+- Bedienfehler: den Benutzer anleiten.
+- Rateversuche: die IP an der Firewall sperren und die betroffenen Benutzer in der App unter *Benutzer verwalten* per Einmal-Passwort zurücksetzen.
+
+**Erfolgskriterium:** Keine weiteren abgelehnten Anfragen. Nach 10 Minuten zeigt Mattermost `✅ RESOLVED · UC4`.
+
+### Weiterleiter ausgefallen
+Dafür gibt es keinen eigenen Alarm. Symptom: Kibana zeigt eine Rule als *Active*, in Mattermost kommt aber nichts an.
+
+**Prüfschritte**
+1. Auf LM2: `sudo docker logs --tail 20 saii-mm-forwarder`
+2. Noch nicht zugestellte Alarme abfragen: `curl -s 'localhost:9200/saii-alerts/_search?q=NOT%20forwarded:true&size=5'`
+
+**Sichere Massnahme:** `sudo docker start saii-mm-forwarder` oder `~/saii-deploy/lm2/setup.sh --yes`. Offene Alarme werden danach nachgeliefert.
+
+**Erfolgskriterium:** Das Log zeigt `weitergeleitet: …`, und die Nachrichten erscheinen in Mattermost.
+
+---
+
+## Known Issues
+
+| Problem | Auswirkung | Umgehung / Plan |
+|---|---|---|
+| Für einen Ausfall der Zeiterfassung melden sich der Alertmanager (1 min) und Grafana (5 min) | doppelte Nachrichten | Die Regel `ZeiterfassungNichtBereit` entfernen, sobald alle UCs in Grafana/Kibana laufen |
+| Kibana und Elasticsearch haben keine Anmeldung (Basic-Lizenz, `xpack.security` aus) | Wer Kibana im Tailnet erreicht, kann Rules ändern | Kibana nur im Tailnet binden, ES nur auf `127.0.0.1` ([Issue #2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2)) |
+| Das Grafana-Admin-Passwort ist noch das Demo-Passwort aus Tag 10 | schwaches Passwort | Mit `grafana cli admin reset-admin-password` ändern und in `.env` nachführen |
+| Tailscale auf LM2 verliert die Verbindung zum Koordinationsserver | VMs vom Mac aus nicht erreichbar | In der VMware-Konsole `sudo systemctl restart tailscaled` ausführen |
+| LM2 hat 1 CPU | ELK-Start dauert mehrere Minuten, kurz CPU-Alarm möglich | Abwarten, siehe [LM2 CPU hoch](#lm2-cpu-hoch) |
+| UC3 (Pod-Ausfall) und UC5 (Fehlerrate 5xx) sind nicht umgesetzt | keine Alarme dafür | Auf LM2 läuft kein k3s, und die App hat kein `/metrics` ([Issue #4](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/4)) |
+| Die Liste der Rules in Kibana bleibt manchmal leer | Rules in der Oberfläche nicht sichtbar | Über *Stack Management → Rules* neu laden oder über die API abfragen |
+| Der Node Exporter auf LM2 wurde von Hand mit `docker run` gestartet | `setup.sh` verwaltet ihn nicht | Bewusst so belassen, das Setup überspringt ihn |
+| Die alten Ordner `~/monitoring`, `~/zeiterfassung-lm2`, `~/mattermost` und `~/elk-stack` liegen noch auf den VMs | nur Verwirrungsgefahr, sie werden nicht mehr verwendet | Nach stabiler Laufzeit löschen |
+| Grafana und Kibana nennen in den Nachrichten die Zeit in UTC | Zeiten eine Stunde früher als MEZ | In den Nachrichten ist «(UTC)» vermerkt |
+
+## Eskalation
+
+| Stufe | Wer | Wann | Wie |
+|---|---|---|---|
+| 1 | Wer den Alarm in `#alerts` zuerst sieht | sofort | Mit 👀 reagieren (= übernommen), dann dieses Runbook befolgen |
+| 2 | Team Brandstifter (Arno Egli, Luca Glogger, Kiril Rothacher) | Massnahme nach 15 min ohne Erfolg, oder Datenverlust droht | Im Kanal `alerts` mit @-Erwähnung und im Team-Chat melden |
+| 3 | Kursleitung / Smartlearn-Betrieb | VM, Netzwerk oder Firewall der Schulumgebung defekt (VM startet nicht, kein Netz in der DMZ) | Über den Teams-Kanal des Moduls SAII |
+
+Nach jeder Störung der Stufe 2 oder 3 einen Incident Report schreiben
+(Vorlage: [`docs/Tag12/incident-report.md`](Tag12/incident-report.md)).
+Verantwortlichkeiten im Betrieb regelt das Betriebsübergabeprotokoll ([Issue #9](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/9)).

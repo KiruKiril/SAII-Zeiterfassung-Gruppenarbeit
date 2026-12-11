@@ -2,9 +2,10 @@
 
 **Team Brandstifter · Klasse 26A**
 Arno Egli · Luca Glogger · Kiril Rothacher
-Zeiterfassung auf Kubernetes, Zielumgebung Homeserver mit k3s
+Zeiterfassung mit Monitoring, Logging und Alarmierung in der **Smartlearn-Laborumgebung** der Schule:
+LM1 (Monitoring, LAN) und LM2 (Zeiterfassung, Mattermost, ELK, DMZ) hinter der IPFire-Firewall.
 
-![Netzwerkplan](docs/bilder/00-netzwerkplan.jpg)
+![Architektur LM1/LM2](docs/Tag10/architektur.svg)
 
 ---
 
@@ -22,7 +23,11 @@ claude          # CLAUDE.md wird automatisch geladen
 | [`docs/CHAT_EXPORT.md`](docs/CHAT_EXPORT.md) | Wie das Projekt entstand, Entscheidungen und bekannte Fehler |
 | [`docs/Ablauf_Arbeitspakete.md`](docs/Ablauf_Arbeitspakete.md) | Arbeitspakete und Stand |
 | [`Brandstifter_26A_SAII_AblaufProjekt.docx`](Brandstifter_26A_SAII_AblaufProjekt.docx) | Abgabe zur Kurzplanung |
-| [`docs/Netzwerkplan.svg`](docs/Netzwerkplan.svg) | Netzwerkplan |
+| [`deploy/INBETRIEBNAHME.md`](deploy/INBETRIEBNAHME.md) | Umgebung LM1/LM2 aufbauen, Zugriff, Abnahmetest |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Betrieb, Alarme, Known Issues, Eskalation |
+| [`docs/ABGABE_STAND.md`](docs/ABGABE_STAND.md) | Stand der Projektabgabe (09.01.2027) |
+| [`docs/Tag10/`](docs/Tag10/) · [`Tag11/`](docs/Tag11/) · [`Tag12/`](docs/Tag12/) | Nachweise der Kurstage: Monitoring, ELK, Alarme |
+| [`docs/Netzwerkplan.svg`](docs/Netzwerkplan.svg) | ursprünglicher Netzwerkplan (Entwicklung, k3s) |
 
 ---
 
@@ -44,25 +49,42 @@ python3 -m venv .venv && .venv/bin/pip install -r app/requirements.txt
 .venv/bin/python app/test_app.py      # 227 Tests
 ```
 
-## Auf dem Homeserver (k3s)
+## Betrieb in der Smartlearn-Umgebung (LM1/LM2)
+
+Die Zeiterfassung läuft auf **LM2** als Docker-Container (`ghcr.io/kirukiril/zeiterfassung`), überwacht von **LM1**.
+Aufbau und Aktualisierung mit einem Befehl vom Admin-Rechner (SSH-Zugang über Tailscale):
 
 ```bash
-curl -sfL https://get.k3s.io | sh -
-sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown $USER ~/.kube/config
+./deploy/deploy.sh vmlm1 vmlm2 --yes
+```
 
-docker build -t ghcr.io/kirukiril/zeiterfassung:1.0 app/
-docker push ghcr.io/kirukiril/zeiterfassung:1.0
+| VM | Dienste |
+|---|---|
+| LM1 `192.168.110.60` (LAN) | Prometheus, Grafana, Alertmanager, Blackbox, Node Exporter |
+| LM2 `192.168.120.60` (DMZ) | Zeiterfassung, Mattermost, Elasticsearch, Kibana, Logstash, Filebeat, Node Exporter |
 
+Alarme gehen nach Mattermost (Team `brandstifter`, Kanal `alerts`). Details: [`deploy/INBETRIEBNAHME.md`](deploy/INBETRIEBNAHME.md),
+Betrieb und Störungen: [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+
+Passwörter und Webhook-URLs liegen nur auf den VMs (`~/saii-deploy/*/.env`, `secrets/`), nie im Repo.
+
+## Variante Kubernetes (k3s)
+
+Die Manifeste unter `k8s/` stammen aus der ersten Projektphase (Kursaufgabe Kubernetes, `ze-dev`/`ze-prod`).
+In der Smartlearn-Umgebung werden sie nicht verwendet, laufen aber auf jedem k3s-Knoten:
+
+```bash
 ./k8s/make-secret.sh ze-prod "kiril:<passwort>:admin" "anna:<passwort>:user"
 kubectl apply -k k8s/overlays/prod
 kubectl -n ze-prod rollout status deploy/zeiterfassung
 ```
 
-Das Secret legt nur die Start-Benutzer an. Weitere Benutzer, Passwort-Resets,
-Rollen und Deaktivierungen verwalten Admins in der App unter **Benutzer verwalten**.
+Der Ingress-Host in `k8s/overlays/prod/ingress.yaml` ist ein Platzhalter.
 
-Der Ingress-Host in `k8s/overlays/prod/ingress.yaml` ist noch ein Platzhalter
-(`zeiterfassung.homeserver.local`) und muss angepasst werden.
+## Benutzer
+
+Das Secret bzw. `ZE_USERS` legt nur die Start-Benutzer an. Weitere Benutzer, Passwort-Resets,
+Rollen und Deaktivierungen verwalten Admins in der App unter **Benutzer verwalten**.
 
 ---
 

@@ -10,7 +10,7 @@ groups:
         annotations:
           summary: "LM2 liefert keine Host-Metriken"
           description: "Prometheus kann den Node Exporter auf LM2 seit mindestens einer Minute nicht erreichen."
-          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag10/runbooks.md#lm2-node-down"
+          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#lm2-node-down"
 
       - alert: LM2HighMemoryUsage
         expr: 100 * (1 - node_memory_MemAvailable_bytes{job="lm2-node"} / node_memory_MemTotal_bytes{job="lm2-node"}) > 85
@@ -21,7 +21,7 @@ groups:
         annotations:
           summary: "RAM-Auslastung auf LM2 ist hoch"
           description: "Die RAM-Auslastung liegt seit mindestens fünf Minuten über 85 Prozent."
-          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag10/runbooks.md#lm2-ram-hoch"
+          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#lm2-ram-hoch"
 
       - alert: LM2HighCpuUsage
         expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="lm2-node",mode="idle"}[5m]))) > 85
@@ -32,7 +32,7 @@ groups:
         annotations:
           summary: "CPU-Auslastung auf LM2 ist hoch"
           description: "Die CPU-Auslastung liegt seit mindestens fünf Minuten über 85 Prozent."
-          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag10/runbooks.md#lm2-cpu-hoch"
+          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#lm2-cpu-hoch"
 
       - alert: LM2DiskAlmostFull
         expr: 100 * (1 - node_filesystem_avail_bytes{job="lm2-node",mountpoint="/",fstype="ext4"} / node_filesystem_size_bytes{job="lm2-node",mountpoint="/",fstype="ext4"}) > 85
@@ -43,7 +43,7 @@ groups:
         annotations:
           summary: "Festplatte auf LM2 ist fast voll"
           description: "Das Root-Dateisystem von LM2 ist seit mindestens zehn Minuten zu mehr als 85 Prozent belegt."
-          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag10/runbooks.md#lm2-festplatte-voll"
+          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#lm2-festplatte-voll"
 
   - name: zeiterfassung.rules
     rules:
@@ -56,4 +56,4 @@ groups:
         annotations:
           summary: "Die Zeiterfassung auf LM2 ist nicht bereit"
           description: "Die Adresse /ready antwortet seit mindestens einer Minute nicht mit 2xx."
-          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/Tag10/runbooks.md#zeiterfassung-nicht-bereit"
+          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#zeiterfassung-nicht-erreichbar"
