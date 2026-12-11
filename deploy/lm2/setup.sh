@@ -25,7 +25,7 @@ init_docker
 ensure_env
 if [[ $FRESH == 1 && $YES == 0 ]]; then
   ok ".env aus .env.example angelegt: $ENV_FILE"
-  warn "Bitte LM2_IP und KIBANA_BIND prüfen, dann erneut mit --yes starten."
+  warn "Bitte LM2_IP prüfen, dann erneut mit --yes starten."
   exit 3
 fi
 
@@ -55,16 +55,18 @@ P
   load_env
 fi
 
-# Leere Bind-Adressen auf LM2_IP setzen (exportierte Werte haben Vorrang vor .env)
+# Leere Bind-Adressen füllen. Weboberflächen auf allen Schnittstellen (0.0.0.0): erreichbar im Schulnetz
+# und, falls vorhanden, über Tailscale, ohne von Tailscale abzuhängen. Schutz nach aussen macht die IPFire.
 : "${LM2_IP:?LM2_IP fehlt in .env}"
-export APP_BIND=${APP_BIND:-$LM2_IP} MM_BIND=${MM_BIND:-$LM2_IP} NODE_BIND=${NODE_BIND:-$LM2_IP} \
-       LOGSTASH_BIND=${LOGSTASH_BIND:-$LM2_IP} FILEBEAT_HOSTNAME=${FILEBEAT_HOSTNAME:-$(hostname)}
-runtime_env APP_BIND MM_BIND NODE_BIND LOGSTASH_BIND FILEBEAT_HOSTNAME
+APP_BIND=${APP_BIND:-0.0.0.0} MM_BIND=${MM_BIND:-0.0.0.0} KIBANA_BIND=${KIBANA_BIND:-0.0.0.0} \
+NODE_BIND=${NODE_BIND:-$LM2_IP} LOGSTASH_BIND=${LOGSTASH_BIND:-$LM2_IP} FILEBEAT_HOSTNAME=${FILEBEAT_HOSTNAME:-$(hostname)}
+case $KIBANA_BIND in 0.0.0.0|127.0.0.1) KIBANA_LOCAL=127.0.0.1 ;; *) KIBANA_LOCAL=$KIBANA_BIND ;; esac
+runtime_env APP_BIND MM_BIND KIBANA_BIND NODE_BIND LOGSTASH_BIND FILEBEAT_HOSTNAME
 
 # --- 1 Zeiterfassung --------------------------------------------------------------------------
 info "Zeiterfassung (ghcr.io/kirukiril/zeiterfassung:${ZE_TAG})"
 dc -f zeiterfassung/compose.yaml up -d
-wait_for 90 "Zeiterfassung /ready" curl -sf "http://${APP_BIND}:8080/ready"
+wait_for 90 "Zeiterfassung /ready" curl -sf "http://${LM2_IP}:8080/ready"
 
 # --- 2 Node Exporter --------------------------------------------------------------------------
 # Auf der ersten Installation wurde er mit «docker run» gestartet (ohne Compose-Projekt): dann nicht anfassen.
@@ -140,7 +142,7 @@ while i < len(txt):
          | names id | head -1)
     [[ -n $id ]] || die "Webhook «$display» konnte nicht angelegt werden"
   fi
-  printf 'http://%s:8065/hooks/%s\n' "$MM_BIND" "$id" > "$file"
+  printf 'http://%s:8065/hooks/%s\n' "$LM2_IP" "$id" > "$file"
   chmod 644 "$file"   # lesbar für den Container-Benutzer; der Ordner secrets/ bleibt 700
   ok "Webhook «$display» → $file"
 }
@@ -156,7 +158,7 @@ else
   dc -f elk/compose.yaml up -d
   health() { [[ $("${DOCKER[@]}" inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null) == healthy ]]; }
   wait_for 600 "Kibana" health saii-kibana
-  export KIBANA="http://${KIBANA_BIND}:5601"
+  export KIBANA="http://${KIBANA_LOCAL}:5601"
   curl -sf -X POST "$KIBANA/api/saved_objects/_import?overwrite=true" -H 'kbn-xsrf: setup' \
        --form file=@elk/kibana/gespeicherte-suchen.ndjson >/dev/null
   ok "Kibana: Data View logs-* und gespeicherte Suchen importiert"
@@ -167,9 +169,9 @@ fi
 echo
 ok "LM2 fertig"
 cat <<T
-  Zeiterfassung  http://${APP_BIND}:8080
-  Mattermost     http://${MM_BIND}:8065   (Team ${MM_TEAM}, Kanal ${MM_CHANNEL}, Admin ${MM_ADMIN_USER})
-  Kibana         http://${KIBANA_BIND}:5601
+  Zeiterfassung  http://${LM2_IP}:8080
+  Mattermost     http://${LM2_IP}:8065   (Team ${MM_TEAM}, Kanal ${MM_CHANNEL}, Admin ${MM_ADMIN_USER})
+  Kibana         http://${LM2_IP}:5601
   Für LM1:       secrets/webhook_grafana und secrets/webhook_alertmanager nach deploy/lm1/secrets/ kopieren
                  (deploy.sh macht das automatisch)
 T
