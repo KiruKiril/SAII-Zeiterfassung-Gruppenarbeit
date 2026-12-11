@@ -11,11 +11,11 @@ Repository: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit
 
 ## 1. Git-Aufbau
 
-Ein gemeinsames Repository auf GitHub, `main` bleibt jederzeit lauffähig.
+Ein gemeinsames Repository auf GitHub, der Standard-Branch `develop` bleibt jederzeit lauffähig (bis Dezember 2026 war es `main`).
 
 | Thema | Regelung |
 |---|---|
-| Branches | `main` ist geschützt. Jede Änderung läuft über einen Branch `feature/<kurz>` oder `fix/<kurz>`. |
+| Branches | `develop` ist der Standard-Branch. Jede Änderung läuft über einen Branch `feature/<kurz>` oder `fix/<kurz>` und einen Pull Request nach `develop`. |
 | Merge | Erst nach Review durch ein zweites Gruppenmitglied und grünen Tests. |
 | Commits | Deutsch, Betreffzeile knapp, Begründung im Rumpf — nicht nur *was*, sondern *warum*. |
 | Secrets | Nie im Repository. `k8s/make-secret.sh` erzeugt sie zur Laufzeit im Cluster, `k8s/secret.example.yaml` zeigt nur die Struktur. |

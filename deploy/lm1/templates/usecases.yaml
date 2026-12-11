@@ -45,7 +45,7 @@ groups:
           description: /ready auf __LM2_IP__:8080 liefert seit mindestens 5 Minuten kein HTTP 200.
           messwert: "probe_success = {{ $values.B.Value }} · Schwelle < 1 während 5 Min"
           naechster_schritt: Container saii-zeiterfassung auf LM2 prüfen (docker ps, docker logs) und gemäss Runbook starten.
-          runbook_url: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#zeiterfassung-nicht-erreichbar
+          runbook_url: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/develop/docs/RUNBOOK.md#zeiterfassung-nicht-erreichbar
 
       - uid: uc2-lm2-disk
         title: UC2 VM-Speicher auf LM2 läuft voll
@@ -83,4 +83,4 @@ groups:
           description: Die Belegung von / auf LM2 liegt seit mindestens 10 Minuten über 85 %.
           messwert: "Belegung = {{ humanize $values.B.Value }} % · Schwelle > 85 % während 10 Min"
           naechster_schritt: Mit df -h und du -sh grosse Dateien finden, alte Logs und Docker-Reste (docker system df) aufräumen.
-          runbook_url: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#lm2-festplatte-voll
+          runbook_url: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/develop/docs/RUNBOOK.md#lm2-festplatte-voll

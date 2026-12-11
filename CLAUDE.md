@@ -105,9 +105,9 @@ existiert noch nicht — es wird in AP 5 erstmals gebaut und gepusht.
 
 ## Zusammenarbeit
 
-`main` bleibt lauffähig. Jede Änderung über einen Branch `feature/<kurz>`
-oder `fix/<kurz>`, Review durch jemand anderen als den Autor, erst dann
-Merge. Secrets nie ins Repository. Kein Arbeitspaket gilt als fertig ohne
+`develop` ist der Standard-Branch und bleibt lauffähig. Jede Änderung über
+einen Branch `feature/<kurz>` oder `fix/<kurz>` und einen Pull Request nach
+`develop`, Review durch jemand anderen als den Autor, erst dann Merge. Secrets nie ins Repository. Kein Arbeitspaket gilt als fertig ohne
 Nachweis: Testlauf, Logzeile oder Screenshot.
 
 ### Commit-Nachrichten

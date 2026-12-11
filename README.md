@@ -102,6 +102,6 @@ Rollen und Deaktivierungen verwalten Admins in der App unter **Benutzer verwalte
 
 ## Zusammenarbeit
 
-`main` bleibt lauffähig. Jede Änderung über einen Branch, Review vor dem
-Merge, Secrets nie ins Repository. Kein Arbeitspaket gilt als fertig ohne
+`develop` ist der Standard-Branch und bleibt lauffähig. Jede Änderung über einen
+Branch und einen Pull Request nach `develop`, Review vor dem Merge, Secrets nie ins Repository. Kein Arbeitspaket gilt als fertig ohne
 Nachweis.

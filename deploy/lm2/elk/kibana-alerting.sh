@@ -11,7 +11,7 @@
 set -euo pipefail
 
 KIBANA="${KIBANA:-http://127.0.0.1:5601}"
-RUNBOOK="https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md"
+RUNBOOK="https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/develop/docs/RUNBOOK.md"
 H=(-s -H 'kbn-xsrf: tag12' -H 'Content-Type: application/json')
 
 # --- alte Objekte entfernen ---
