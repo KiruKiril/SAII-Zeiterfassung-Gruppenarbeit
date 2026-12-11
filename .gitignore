@@ -11,3 +11,7 @@ data/
 
 # vom Setup erzeugte Konfiguration (deploy/lm1/generated)
 generated/
+
+# Sperr- und Temporärdateien von Office
+~$*
+~WRL*.tmp
