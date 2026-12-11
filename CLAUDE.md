@@ -112,31 +112,134 @@ Nachweis: Testlauf, Logzeile oder Screenshot.
 
 ### Commit-Nachrichten
 
-Ab Dezember 2026 gilt [Conventional Commits](https://www.conventionalcommits.org/de/v1.0.0/).
-Ältere Commits bleiben, wie sie sind; die Historie wird nicht umgeschrieben.
+Jede Commit-Nachricht ist ein Eintrag im Changelog. Sie beantwortet zwei
+Fragen: **Was ändert sich für die Person, die das Ergebnis nutzt?** und
+**Warum?** Welche Datei, welche Funktion, welche Zeile — das steht im Diff,
+nicht in der Nachricht. Es gilt [Conventional Commits](https://www.conventionalcommits.org/de/v1.0.0/),
+geschrieben auf Deutsch.
 
 ```
-<typ>[(scope)]: <betreff>
+<typ>[(scope)][!]: <betreff>
 
-<rumpf: was und warum>
+[rumpf: ein Satz, höchstens zwei]
+
+[BREAKING CHANGE: <was man anpassen muss>]
+[refs: #<ticket>]
 ```
 
-| Typ | Wofür |
-|---|---|
-| `feat` | neue Funktion der Zeiterfassung oder der Umgebung |
-| `fix` | Fehlerbehebung |
-| `docs` | Doku, Tagesabgaben, Diagramme, Word- und PDF-Dateien |
-| `ci` | Build, Image, Deploy-Skripte (`deploy/`, `k8s/`), Pipelines |
-| `test` | Tests nachgeliefert oder angepasst |
-| `refactor` | Umbau ohne geänderte Wirkung |
-| `perf` | schneller oder sparsamer |
-| `style` | nur Formatierung |
-| `chore` | alles andere, z.B. `.gitignore`, Aufräumen |
-| `revert` | Commit zurücknehmen |
+Beispiel:
 
-- Scope optional und klein: `app`, `k8s`, `deploy`, `tag10`, `ze-3` …
-- Betreff klein, Imperativ, ohne Punkt: `fix(app): doppelten login nach zurück verhindern`
-- Ein Feature mit seinen Tests ist **ein** `feat`-Commit, kein separater `test`.
+```
+feat(admin): benutzer in der app anlegen, zurücksetzen und deaktivieren
+
+Lass Admins Benutzer selbst verwalten, statt für jeden neuen Benutzer das Secret neu zu erzeugen.
+
+refs: #6
+```
+
+#### Typ
+
+Massstab ist immer das **letzte Release** (Tag `v1.x`), nicht `main`.
+
+| Typ | Wofür | Im Changelog |
+|---|---|---|
+| `feat` | neue Funktion, die man sieht oder nutzt | Features |
+| `fix` | Fehler in einem **bereits ausgelieferten** Release behoben | Bug Fixes |
+| `perf` | gleiches Verhalten, messbar schneller oder sparsamer | Performance |
+| `revert` | früheren Commit zurücknehmen | Reverts |
+| `refactor` | Umbau ohne geänderte Wirkung, oder Korrektur an noch nicht Ausgeliefertem | — |
+| `style` | nur Formatierung, keine Wirkung | — |
+| `test` | Tests ergänzt oder angepasst, Produkt unverändert | — |
+| `docs` | Doku, Tagesabgaben, Diagramme, Word- und PDF-Dateien | — |
+| `ci` | Build, Image, Deploy-Skripte (`deploy/`, `k8s/`), Pipelines | — |
+| `chore` | alles andere, z.B. `.gitignore`, Abhängigkeiten, Aufräumen | — |
+
+- **`fix` nur für Ausgeliefertes.** Ein Fehler, der im laufenden Zyklus
+  entstand und noch in keinem Release war, ist kein `fix`: in den Commit
+  einfalten, der ihn eingeführt hat, oder als `refactor` committen. Ein
+  Bug-Ticket allein macht noch keinen `fix`.
+- **Ein Feature mit seinen Tests ist ein `feat`-Commit.** Später
+  nachgelieferte Tests sind ein eigener `test`-Commit.
+- **Mehrere Typen in einem Commit** heisst: aufteilen.
 - Releases: `ci(k8s): prod-overlay auf image 1.5 umstellen`
+
+#### Scope
+
+Optional, aber erwünscht. Ein Bereich, den Lesende wiedererkennen: `app`,
+`admin`, `k8s`, `deploy`, `alerting`, `tag10`. Keine Ticketnummern, keine
+Klassen- oder Dateinamen.
+
+#### Betreff
+
+- **Kleingeschrieben**, ausser Marken (Grafana, Kibana, Mattermost,
+  Kubernetes) und Abkürzungen (API, VM, LM2, RAM).
+- **Imperativ**: «anlegen», «entfernen», «umstellen» — nicht «angelegt»,
+  «entfernt».
+- **Ohne den Typ verständlich**: `fix: button` sagt nichts,
+  `fix(app): doppelten login nach zurück verhindern` schon.
+- Kein Punkt am Ende, keine Ticketnummer.
+
+#### Rumpf
+
+- **Ein Satz** ist das Ziel, **zwei** nur, wenn das *Warum* nicht in
+  denselben Satz passt. Drei sind fast immer zu viel. Das *Warum* passt
+  meist in einen «damit …», «weil …» oder «statt …»-Teilsatz.
+- **Imperativ und aktiv**, wie der Betreff: «Leite X auf Y um», nicht
+  «X wird umgeleitet» (Passiv) und nicht «X leitet jetzt um» (Zustand).
+- **Zuerst die Änderung, dann das Problem** als Nebensatz — nicht den
+  alten Fehler beschreiben.
+- **Gegenstand ausschreiben**: nicht «es» oder «die Komponente», sondern
+  wie man danach suchen würde.
+- **Für wen?** Betrifft es Benutzer der Zeiterfassung, ohne Fachjargon
+  schreiben. Betrifft es den Betrieb (Deploy, Monitoring), dürfen
+  Begriffe der Schnittstelle vorkommen — aber nie Datei-, Klassen- oder
+  Funktionsnamen.
+- **Kein Rumpf** nötig, wenn der Betreff alles sagt (Release, Tippfehler,
+  Formatierung, einfacher Upload).
+- Den Diff nicht nacherzählen und den Betreff nicht wiederholen.
+- Nachweise (Testlauf, Logzeile, Screenshot) gehören in den PR oder die
+  Doku unter `docs/`, nicht in die Commit-Nachricht.
+
+#### Tickets
+
+Am Ende eine eigene Zeile `refs: #12` (GitHub-Issue) bzw. `refs: ZE-3`.
+**Nie** `Closes #`, `Fixes #` oder `Resolves #`. Die Zeile gehört nur an
+Commits, die liefern, was das Ticket verlangt — nicht an Vorarbeit oder
+Aufräumen nebenbei.
+
+#### Breaking Changes
+
+Muss jemand etwas anpassen (Umgebungsvariable, Konfiguration,
+Datenformat, Deploy-Ablauf), braucht der Commit **beide** Markierungen:
+`!` nach Typ/Scope und eine Zeile `BREAKING CHANGE:` mit der Anleitung,
+was zu tun ist.
+
+```
+ci(deploy)!: <was sich ändert>
+
+BREAKING CHANGE: <Variable oder Datei> auf LM1/LM2 anpassen und setup.sh erneut ausführen.
+```
+
+#### Signieren und Autorschaft
+
+- Jeder Commit **signiert und mit Sign-off**: `git commit -S --signoff`.
+  Das Sign-off ist immer die eigene Identität aus der lokalen Git-Config.
+- **Keine KI als Autor**: kein `Co-Authored-By: Claude`, kein
+  «Generated with Claude Code», kein `Claude-Session:`-Link. Wer
+  committet, ist verantwortlich. Ein menschlicher Co-Autor darf genannt
+  werden.
 - Kein «Add files via upload»: Dateien über einen Branch mit eigener
   Nachricht hinzufügen, nicht über den Upload-Knopf auf GitHub.
+
+#### Saubere Historie
+
+- Korrekturen an einem **noch nicht gemergten** Branch gehören in den
+  ursprünglichen Commit: `git commit --amend` für den letzten,
+  `git commit --fixup <sha>` plus `git rebase -i --autosquash <basis>`
+  für ältere. Keine Commits wie «fix tests» oder «review-anmerkungen».
+- Nach dem Umschreiben nur mit
+  `git push --force-with-lease=<branch>:<erwarteter-sha>` pushen, nie mit
+  `--force`.
+- `main` wird nicht umgeschrieben. Die Historie bis Dezember 2026 wurde
+  einmalig auf dieses Schema bereinigt; seither gilt die Regel für jeden
+  neuen Commit.
