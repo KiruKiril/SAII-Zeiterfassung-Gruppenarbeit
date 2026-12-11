@@ -22,7 +22,7 @@ claude          # CLAUDE.md wird automatisch geladen
 | [`CLAUDE.md`](CLAUDE.md) | Kontext für eine neue Chat-Sitzung — **zuerst** |
 | [`docs/CHAT_EXPORT.md`](docs/CHAT_EXPORT.md) | Wie das Projekt entstand, Entscheidungen und bekannte Fehler |
 | [`docs/Ablauf_Arbeitspakete.md`](docs/Ablauf_Arbeitspakete.md) | Arbeitspakete und Stand |
-| [`Brandstifter_26A_SAII_AblaufProjekt.docx`](Brandstifter_26A_SAII_AblaufProjekt.docx) | Abgabe zur Kurzplanung |
+| [`docs/Tag8/`](docs/Tag8/) | Abgabe zur Kurzplanung |
 | [`deploy/INBETRIEBNAHME.md`](deploy/INBETRIEBNAHME.md) | Umgebung LM1/LM2 aufbauen, Zugriff, Abnahmetest |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Betrieb, Alarme, Known Issues, Eskalation |
 | [`docs/ABGABE_STAND.md`](docs/ABGABE_STAND.md) | Stand der Projektabgabe (09.01.2027) |
