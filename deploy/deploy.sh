@@ -26,6 +26,19 @@ info "Dateien kopieren"
 copy "$LM2" lm2
 copy "$LM1" lm1
 
+# Ohne --yes zuerst auf beiden VMs die .env anlegen, damit ein Durchlauf zum Prüfen reicht
+if [[ " $* " != *" --yes "* && " $* " != *" -y "* ]]; then
+  fresh=()
+  for hd in "$LM2:lm2" "$LM1:lm1"; do
+    host=${hd%%:*} d=${hd#*:}
+    ssh "$host" "test -f ~/$REMOTE/$d/.env" && continue
+    rc=0; ssh -t "$host" "~/$REMOTE/$d/setup.sh" || rc=$?
+    [[ $rc == 3 ]] || die "setup.sh auf $host fehlgeschlagen (Exit $rc)"
+    fresh+=("$host:~/$REMOTE/$d/.env")
+  done
+  [[ ${#fresh[@]} -gt 0 ]] && die "Neu angelegt: ${fresh[*]}. Adressen prüfen (auf den Kurs-VMs passen die Vorgaben), dann erneut mit --yes."
+fi
+
 info "LM2 einrichten"
 rc=0; ssh -t "$LM2" "~/$REMOTE/lm2/setup.sh $*" || rc=$?
 [[ $rc == 3 ]] && die "Auf $LM2 wurde ~/$REMOTE/lm2/.env angelegt. Adressen prüfen, dann erneut mit --yes."

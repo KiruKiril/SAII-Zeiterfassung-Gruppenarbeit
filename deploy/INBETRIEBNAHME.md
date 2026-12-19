@@ -7,9 +7,55 @@ Dieser Ordner ist der **aktuelle Betriebsstand**. Die Ordner `docs/Tag10–12/` 
 | **LM2** (DMZ, z. B. `192.168.120.60`) | Kundensystem | Zeiterfassung `:8080`, Mattermost `:8065`, Node Exporter `:9100`, ELK (Kibana `:5601`, Logstash `:5044`), Weiterleiter Kibana → Mattermost |
 | **LM1** (LAN, Verwaltung) | Monitoring-Zentrale | Prometheus `:9090`, Grafana `:3000`, Alertmanager, Blackbox, Node Exporter |
 
+## Schnellstart: eigene Umgebung aufbauen
+
+Für alle im Team, die die Plattform in ihrer eigenen Smartlearn-Umgebung nachbauen. Dauert rund 30 Minuten, das meiste davon sind Downloads.
+
+**1. VMs starten.** In Smartlearn die Lernumgebung «Projekt SAII HS2026» öffnen und starten. LM1 (`li264-vmLM1`) und LM2 (`li264-vmLM2`) müssen laufen.
+
+**2. Zugang vom eigenen Rechner einrichten** (einmalig). In der VMware-Konsole **jeder** der beiden VMs:
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+```
+
+Den angezeigten Link öffnen und mit dem eigenen Tailscale-Konto anmelden. Dann auf dem eigenen Rechner (ebenfalls mit Tailscale):
+
+```bash
+ssh-copy-id vmadmin@li264-vmlm1
+ssh-copy-id vmadmin@li264-vmlm2
+```
+
+Dabei einmal das VM-Passwort eingeben. Danach in `~/.ssh/config` eintragen:
+
+```
+Host vmlm1
+  HostName li264-vmlm1
+  User vmadmin
+Host vmlm2
+  HostName li264-vmlm2
+  User vmadmin
+```
+
+Test: `ssh vmlm1 hostname` antwortet ohne Passwort mit `li264-vmLM1`.
+
+**3. Alles einrichten.** Im geklonten Repo:
+
+```bash
+./deploy/deploy.sh vmlm1 vmlm2 --yes
+```
+
+Docker installiert das Skript selbst, falls es fehlt. Die Vorgaben (`LM1_IP=192.168.110.60`, `LM2_IP=192.168.120.60`) passen auf die Kurs-VMs.
+Passwörter und Webhooks werden neu erzeugt und bleiben auf den VMs. Ohne `--yes` legt das Skript nur die `.env` auf beiden VMs an und hält zum Prüfen an.
+
+**4. Abnahme.** Den [Abnahmetest](#abnahmetest) durchgehen. Das Admin-Passwort der Zeiterfassung steht auf LM2: `cat ~/saii-deploy/lm2/secrets/ze_admin_password`.
+
+Tailscale dient hier nur dem Zugang vom eigenen Rechner. Die Plattform selbst braucht es nicht (siehe [Zugriff](#zugriff)).
+
 ## Voraussetzungen
 
-- Ubuntu mit Docker und Docker Compose Plugin, `python3`, `curl`. Der Benutzer darf `docker` direkt oder über `sudo` ausführen.
+- Ubuntu mit `apt`. Docker, Compose-Plugin, `python3` und `curl` installiert `setup.sh` bei Bedarf selbst. Der Benutzer darf `sudo` ohne Passwort (auf den Kurs-VMs so eingerichtet).
 - LM2 mit mindestens 4 GB RAM (Elasticsearch braucht 1 GB Heap).
 - Firewall (IPFire): LM1 → LM2 auf den Ports 8080, 9100 und 8065 (Prometheus, Blackbox und Alarme nach Mattermost).
   Von aussen (wan0) **keine** Weiterleitung auf 5601 (Kibana hat keine Anmeldung) und 9200.
