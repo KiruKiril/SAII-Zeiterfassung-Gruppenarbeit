@@ -87,8 +87,8 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 |---|---|---|
 | Incident Report mit Zeitlinie und Belegen (benotet) | ✅ | Tag 12: Ausfall (`docs/Tag12/incident-report.md`), Tag 14: Serverfehler trotz grünem `/ready` ([`docs/Tag14/incident-report.md`](Tag14/incident-report.md)), zusätzlich `docs/Tag11/root-cause-zeitleiste.md` |
 | Known Issues und Eskalationswege | ✅ | [`docs/RUNBOOK.md`](RUNBOOK.md#known-issues) |
-| Betriebsübergabeprotokoll mit Verantwortlichkeiten | ❌ | |
-| Ausgefülltes Abnahmeprotokoll | ❌ | |
+| Betriebsübergabeprotokoll mit Verantwortlichkeiten | ⚠️ | Vorlage [`UEBERGABEPROTOKOLL.md`](UEBERGABEPROTOKOLL.md). Verantwortlichkeiten und Bestätigung trägt das Team ein |
+| Ausgefülltes Abnahmeprotokoll | ⚠️ | [`ABNAHMEPROTOKOLL.md`](ABNAHMEPROTOKOLL.md): Vorabnahme 19.12. ausgefüllt, Schlussabnahme auf dem Release-Stand offen |
 
 ## 6 Video Proof (max. 5 min pro Gruppe)
 
