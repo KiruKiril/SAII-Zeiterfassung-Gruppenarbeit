@@ -5,7 +5,7 @@ Arno Egli · Luca Glogger · Kiril Rothacher
 Zeiterfassung mit Monitoring, Logging und Alarmierung in der **Smartlearn-Laborumgebung** der Schule:
 LM1 (Monitoring, LAN) und LM2 (Zeiterfassung, Mattermost, ELK, DMZ) hinter der IPFire-Firewall.
 
-![Architektur LM1/LM2](docs/Tag10/architektur.svg)
+**Architektur, Datenflüsse und Ports:** [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) (Plan als Diagramm, wird auf GitHub direkt angezeigt).
 
 ---
 
@@ -24,10 +24,12 @@ claude          # CLAUDE.md wird automatisch geladen
 | [`docs/Ablauf_Arbeitspakete.md`](docs/Ablauf_Arbeitspakete.md) | Arbeitspakete und Stand |
 | [`docs/Tag8/`](docs/Tag8/) | Abgabe zur Kurzplanung |
 | [`deploy/INBETRIEBNAHME.md`](deploy/INBETRIEBNAHME.md) | Umgebung LM1/LM2 aufbauen, Zugriff, Abnahmetest |
+| [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) | Netzwerk- und Architekturplan, Datenflüsse, alle Komponenten und Ports |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Betrieb, Alarme, Known Issues, Eskalation |
-| [`docs/ABGABE_STAND.md`](docs/ABGABE_STAND.md) | Stand der Projektabgabe (09.01.2027) |
-| [`docs/Tag10/`](docs/Tag10/) · [`Tag11/`](docs/Tag11/) · [`Tag12/`](docs/Tag12/) | Nachweise der Kurstage: Monitoring, ELK, Alarme |
-| [`docs/Netzwerkplan.svg`](docs/Netzwerkplan.svg) | ursprünglicher Netzwerkplan (Entwicklung, k3s) |
+| [`docs/SECURITY.md`](docs/SECURITY.md) · [`docs/RISIKOLISTE.md`](docs/RISIKOLISTE.md) | Scan, Secrets, Berechtigungen, Härtung, Risiken |
+| [`docs/ABGABE_STAND.md`](docs/ABGABE_STAND.md) | Stand der Projektabgabe (16.01.2027) |
+| [`docs/Tag10/`](docs/Tag10/) · [`Tag11/`](docs/Tag11/) · [`Tag12/`](docs/Tag12/) · [`Tag13/`](docs/Tag13/) · [`Tag14/`](docs/Tag14/) | Nachweise der Kurstage: Monitoring, ELK, Alarme, Restore, Alarmtests und Incident Report |
+| [`docs/Netzwerkplan.svg`](docs/Netzwerkplan.svg) · [`docs/Tag10/architektur.svg`](docs/Tag10/architektur.svg) | frühere Pläne (Entwicklung mit k3s, Monitoring Tag 10) |
 
 ---
 

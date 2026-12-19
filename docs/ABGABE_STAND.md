@@ -56,8 +56,8 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 
 | Punkt | Stand | Wo / Was fehlt |
 |---|---|---|
-| Netzwerk- und Architekturplan mit LAN, DMZ, Git und Datenflüssen | ⚠️ | `docs/Netzwerkplan.svg`, `docs/Tag10/architektur.svg`. Mattermost, ELK und die Alarmwege von Tag 11/12 fehlen noch |
-| Komponenten und Ports dokumentiert | ⚠️ | über die Tages-READMEs verteilt, keine Gesamttabelle |
+| Netzwerk- und Architekturplan mit LAN, DMZ, Git und Datenflüssen | ✅ | [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md): Plan mit LAN, DMZ, Internet/Funnel, GitHub/ghcr.io, 10 Datenflüsse |
+| Komponenten und Ports dokumentiert | ✅ | Tabelle aller Container mit Image, Port und Bindung in [`ARCHITEKTUR.md`](ARCHITEKTUR.md#komponenten-und-ports), Sicherheitssicht in [`SECURITY.md`](SECURITY.md#netz) |
 | Schrittweise Inbetriebnahmecheckliste | ⚠️ | [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md) mit Abnahmetest. Nachweis durch einen Testlauf fehlt |
 | Abnahmetests für App, Telemetrie, Alarmierung, Daten | ⚠️ | White-Box-Tests der Use Cases (Tag 11), App-Tests `app/test_app.py`. Gesamtes Abnahmeprotokoll fehlt |
 
@@ -76,7 +76,7 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 | Punkt | Stand | Wo / Was fehlt |
 |---|---|---|
 | Security-Scan oder Policy-Finding mit Bewertung | ✅ | Trivy auf 1.4 und das gehärtete Image, Bewertung in [#2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2). Der Workflow `image` scannt jedes Release |
-| Secrets und Berechtigungen beschrieben | ⚠️ | einzeln erwähnt (Webhooks, `.env`, k8s-Secret), keine Gesamtübersicht |
+| Secrets und Berechtigungen beschrieben | ✅ | [`docs/SECURITY.md`](SECURITY.md): alle Secrets mit Ort und Rechten, Rollen, SSH-Schlüssel, Ports |
 | Aktualisierte Risikoliste mit Massnahmen | ⚠️ | [`RISIKOLISTE.md`](RISIKOLISTE.md) mit Backup und Restore. Security-Punkte vervollständigen (#2) |
 | Backup-Verfahren, Restore-Nachweis, RTO- und RPO-Bewertung | ✅ | stündlich, Kopie auf LM1, Alarm `BackupVeraltet`. [Restore-Protokoll](Tag13/restore-protokoll.md) mit 2 Übungen, RTO/RPO. Restore-Video fehlt noch |
 | Härtung (Modulplan Tag 12/13) | ⚠️ | 6 Massnahmen umgesetzt (gepinnte Images, Zufalls-Passwörter, Ports, Image, Backup-Schlüssel, Actions). Offen: Grafana-Passwort auf LM1, Kibana-Security, Doku mit Vorher/Nachher ([#3](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/3)) |
