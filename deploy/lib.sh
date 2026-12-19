@@ -8,7 +8,19 @@ die()  { printf '\033[1;31m✘\033[0m %s\n' "$*" >&2; exit 1; }
 
 # Docker direkt oder über sudo (auf den Kurs-VMs ist vmadmin nicht in der Gruppe docker)
 init_docker() {
-  for c in docker python3 curl; do command -v "$c" >/dev/null || die "$c fehlt"; done
+  local missing=()
+  command -v docker >/dev/null || missing+=(docker.io docker-compose-v2)
+  for c in python3 curl; do command -v "$c" >/dev/null || missing+=("$c"); done
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    command -v apt-get >/dev/null || die "Fehlt: ${missing[*]} (bitte von Hand installieren)"
+    info "Installiere ${missing[*]}"
+    sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${missing[@]}" >/dev/null \
+      || die "Installation fehlgeschlagen: ${missing[*]}"
+    sudo systemctl enable --now docker >/dev/null 2>&1 || true
+  fi
+  if ! docker compose version >/dev/null 2>&1 && ! sudo -n docker compose version >/dev/null 2>&1; then
+    command -v apt-get >/dev/null && sudo apt-get install -y -qq docker-compose-v2 >/dev/null || true
+  fi
   if docker info >/dev/null 2>&1; then DOCKER=(docker)
   elif sudo -n docker info >/dev/null 2>&1 || sudo docker info >/dev/null 2>&1; then DOCKER=(sudo docker)
   else die "Docker läuft nicht oder ist nicht erreichbar"; fi
