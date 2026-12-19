@@ -56,4 +56,20 @@ rc=0; ssh -t "$LM1" "~/$REMOTE/lm1/setup.sh $*" || rc=$?
 [[ $rc == 3 ]] && die "Auf $LM1 wurde ~/$REMOTE/lm1/.env angelegt. Adressen prüfen, dann erneut mit --yes."
 [[ $rc == 0 ]] || die "setup.sh auf $LM1 fehlgeschlagen (Exit $rc)"
 
+info "Sicherung LM2 → LM1"
+# Der Schlüssel von LM1 darf auf LM2 nur die neueste Sicherung lesen (command= und restrict)
+pub=$(ssh "$LM1" "cat ~/.ssh/saii_backup.pub")
+user=$(ssh "$LM2" whoami)
+printf '%s\n' "$pub" | ssh "$LM2" "umask 077; mkdir -p ~/.ssh; touch ~/.ssh/authorized_keys
+  grep -v 'saii-backup@' ~/.ssh/authorized_keys > ~/.ssh/ak.neu || true
+  printf 'restrict,command=\"~/$REMOTE/lm2/backup.sh --neueste\" %s\n' \"\$(cat)\" >> ~/.ssh/ak.neu
+  mv ~/.ssh/ak.neu ~/.ssh/authorized_keys"
+ssh "$LM1" "grep -q '^LM2_SSH_USER=' ~/$REMOTE/lm1/.env || echo 'LM2_SSH_USER=$user' >> ~/$REMOTE/lm1/.env"
+# Hostschlüssel von LM2 über die bereits vertraute Admin-Verbindung bei LM1 eintragen
+# (nach einem Neuaufbau von LM2 ist er neu, LM1 würde das Abholen sonst verweigern)
+lm2ip=$(ssh "$LM1" "grep '^LM2_IP=' ~/$REMOTE/lm1/.env | cut -d= -f2- | tr -d \"'\"")
+ssh "$LM2" "cat /etc/ssh/ssh_host_ed25519_key.pub" | cut -d' ' -f1,2 \
+  | ssh "$LM1" "mkdir -p ~/.ssh; touch ~/.ssh/known_hosts; ssh-keygen -R '$lm2ip' >/dev/null 2>&1; sed 's/^/$lm2ip /' >> ~/.ssh/known_hosts"
+ssh "$LM1" "~/$REMOTE/lm1/backup-holen.sh" || die "Erste Sicherung konnte nicht nach LM1 geholt werden"
+
 ok "Umgebung eingerichtet. Abnahme: deploy/INBETRIEBNAHME.md, Abschnitt «Abnahmetest»."

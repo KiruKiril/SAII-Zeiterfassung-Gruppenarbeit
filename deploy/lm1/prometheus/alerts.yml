@@ -57,3 +57,16 @@ groups:
           summary: "Die Zeiterfassung auf LM2 ist nicht bereit"
           description: "Die Adresse /ready antwortet seit mindestens einer Minute nicht mit 2xx."
           runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#zeiterfassung-nicht-erreichbar"
+
+  - name: backup.rules
+    rules:
+      - alert: BackupVeraltet
+        expr: (time() - saii_backup_last_success_timestamp_seconds) > 3 * 3600 or absent(saii_backup_last_success_timestamp_seconds)
+        for: 15m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Keine aktuelle Sicherung von LM2 auf LM1"
+          description: "LM1 hat seit mehr als drei Stunden keine geprüfte Sicherung von LM2 geholt. Der mögliche Datenverlust (RPO) wächst."
+          runbook_url: "https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#backup-veraltet"

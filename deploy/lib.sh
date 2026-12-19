@@ -115,3 +115,11 @@ wait_for() {
 }
 
 volume_exists() { "${DOCKER[@]}" volume inspect "$1" >/dev/null 2>&1; }
+
+# Cron-Eintrag für ein Skript setzen oder ersetzen (idempotent). Ausgabe nach ~/<skript>.log
+cron_set() {   # cron_set <skript> <zeitplan>
+  command -v crontab >/dev/null || { sudo apt-get install -y -qq cron >/dev/null; sudo systemctl enable --now cron >/dev/null 2>&1 || true; }
+  local log; log=$HOME/$(basename "$1" .sh).log
+  { crontab -l 2>/dev/null | grep -vF "$1" || true; echo "$2 $1 >> $log 2>&1"; } | crontab -
+  ok "Cron: $(basename "$1") um $2 (Log $log)"
+}

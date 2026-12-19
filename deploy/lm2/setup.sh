@@ -166,6 +166,11 @@ else
   bash elk/kibana-alerting.sh
 fi
 
+# --- 5 Sicherung --------------------------------------------------------------------------------
+info "Sicherung"
+cron_set "$HERE/backup.sh" "17 * * * *"
+"$HERE/backup.sh"
+
 # --- Übersicht --------------------------------------------------------------------------------
 echo
 ok "LM2 fertig"
