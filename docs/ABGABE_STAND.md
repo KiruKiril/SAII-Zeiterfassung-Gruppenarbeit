@@ -1,14 +1,28 @@
 # Stand Projektabgabe
 
-**Abgabe: Samstag, 09.01.2027 (Präsenz, Tag 17)** · Finaler Input zur Dokumentation: Freitag, 18.12.2026 (Tag 16, remote)
-Grundlage: `SAII_Projektabgabe_Checkliste.pdf` (Teams, Ordner TAG11) und Modulplan SAII HS2026.
-Offene Punkte sind GitHub-Issues im Milestone **«Projektabgabe 09.01.2027»**: <https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/milestone/1>
+**Abgabe: Samstag, 16.01.2027, 08:00** (verschoben, vorher 09.01.) · Kiril gibt als Gruppenchef über die Zuweisung in Teams ab · jeder Tag Verspätung 1 Note Abzug
+Letzter Unterrichtstag: Freitag, 15.01.2027 (Tag 16, Präsenz, offene Fragen klären).
+Grundlage: `SAII_Projektabgabe_Checkliste.pdf` (Teams, Ordner TAG11), Modulplan SAII HS2026 und die Aufträge in Teams bis Tag 15.
+Offene Punkte sind GitHub-Issues im Milestone **«Projektabgabe 16.01.2027»**: <https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/milestone/1>
 
 > **Massstab der Checkliste:** Eine fremde Fachperson muss die Plattform ohne mündliche Zusatzinformation
 > prüfen, in Betrieb nehmen, betreiben und bei einem Fehler wiederherstellen können.
 > Alle Dateien liegen im Teams-Projektordner und verweisen auf **denselben finalen Release-Stand**.
 
-Stand: 27.11.2026 (nach Tag 12). Legende: ✅ erledigt · ⚠️ teilweise · ❌ offen
+Stand: 19.12.2026 (nach Tag 15). Legende: ✅ erledigt · ⚠️ teilweise · ❌ offen
+
+## Prioritäten bis 16.01.2027
+
+Reihenfolge nach Risiko: Was eine Einzelnote oder ein ganzes Checklisten-Kapitel kostet, kommt zuerst.
+
+| Prio | Was | Warum zuerst | Issue | Bis |
+|---|---|---|---|---|
+| 1 | **Eigene Umgebung pro Person** mit dem Schnellstart in [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md), Rückfragen und Fehler protokollieren («Nachbau nach Doku») | Tag 15: jede Person baut alles selbst, wird kontrolliert, sonst Einzelnote | #6, #7 | 28.12. |
+| 2 | **Backup und Restore** der drei Daten-Volumes mit Restore-Protokoll (7 Schritte), Vorher-Nachher, RTO/RPO | Auftrag Tag 13, ganzes Kapitel «Recovery» fehlt | #1 | 30.12. |
+| 3 | **Incident Report** mit Zeitlinie und Belegen, UC2 bis UC5 testen und alarmieren | Aufträge Tag 12 und 14, Pflicht für das Video | #4, #8 | 03.01. |
+| 4 | **Security**: Scan (z. B. Trivy), Risikoliste inkl. Backup, Härtung, Übersicht Secrets und Berechtigungen | Kapitel «Security» fehlt fast ganz | #2, #3 | 06.01. |
+| 5 | **Schlussdoku in 7 Kapiteln** (Management Summary, Architektur, Installation, Betrieb, Security, Recovery, Übergabe), Architekturplan und Ports, Abnahme- und Übergabeprotokoll | baut auf 1 bis 4 auf | #5, #7, #9, #11 | 10.01. |
+| 6 | **Video-Proof** (Storyboard, max. 5 min, ohne Secrets und echte Daten), Repo bereinigen, Release-Tag, formale Endkontrolle | erst wenn der Stand eingefroren ist | #10, #12 | 14.01. |
 
 ## Offene Issues
 
