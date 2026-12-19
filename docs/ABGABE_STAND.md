@@ -17,7 +17,7 @@ Quelle: Zuweisung «LB 3 – Projektabgabe Zeiterfassungsplattform 26A Brandstif
 
 | Vorgabe | Stand | Was zu tun ist |
 |---|---|---|
-| **Repository auf git.gibb.ch**, `ryo120888` eingeladen (mind. Reporter) | ❌ | Unser Repo liegt auf GitHub. Die Lehrperson hat den GitHub-Link am 14.12. bestätigt, die Zuweisung verlangt aber git.gibb.ch. Spiegel auf git.gibb.ch anlegen und `ryo120888` einladen, oder am 15.01. klären ([#29](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/29)) |
+| Repository auf git.gibb.ch (Zuweisung, Punkt 5) | ✅ | **GitHub reicht**, mit der Lehrperson geklärt (Kiril, 19.12.2026). `ryogeswaran` ist seit 14.12. eingeladen (Schreibrecht). **Einladung ist noch nicht angenommen**: vor der Abgabe prüfen, sonst am 15.01. ansprechen ([#29](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/29)) |
 | In der Zuweisung abgeben: `Brandstifter_26A_SAII_Doku.pdf`, `…_Video.mp4`, `…_Checkliste.docx` (Vorlage `SAII_Projektabgabe_Checkliste_v2.docx` im Anhang) | ⚠️ | Doku-PDF wird mit `docs/build-doku.py` erzeugt. Video und ausgefüllte Checkliste fehlen |
 | Doku: Titelseite mit Teamname, Klasse, allen Mitgliedern, Repo-Link, Release-Tag oder Commit-ID. Aufbau nach Punkt 1 bis 5 der Checkliste | ✅ | [`DOKU.md`](DOKU.md), 7 Kapitel (Tag 15) mit Zuordnung zur Checkliste in Anhang A |
 | Teams-Kanal: ein Ordner pro Tag (8 bis 15), keine leeren Dokumente, keine losen Dateien, ToDo-Liste aktuell | ❌ | Ordner `Abgaben Tag12` ist **leer**, `Tag14` und `Tag15` fehlen, Namen uneinheitlich (`Abgabe Tag13` vs. `Abgaben Tag08`) ([#11](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/11)) |
@@ -25,7 +25,7 @@ Quelle: Zuweisung «LB 3 – Projektabgabe Zeiterfassungsplattform 26A Brandstif
 | Jede Person baut alles in der eigenen Umgebung (wird kontrolliert, sonst Einzelnote) | ⏳ | Arno und Luca, [`Tag15/nachbau-protokoll.md`](Tag15/nachbau-protokoll.md) ([#6](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/6)) |
 | Use-Case-Videos max. 1 min pro Person (Tag 12) | ❌ | Aufteilung im [Storyboard](Tag15/storyboard-video.md) ([#10](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/10)) |
 | Keine Passwörter oder Tokens in Doku, Video oder Repository | ✅ | Repo bereinigt (#25). Für das Video: Regeln im Storyboard |
-| Fragen bis Fr 15.01.2027 im Unterricht stellen | – | Frage git.gibb.ch vorher klären |
+| Fragen bis Fr 15.01.2027 im Unterricht stellen | – | |
 
 ## Prioritäten bis 16.01.2027
 
@@ -63,7 +63,7 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 
 | Punkt | Stand | Wo / Was fehlt |
 |---|---|---|
-| Repository-URL und finaler Release-Tag oder Commit-ID | ⚠️ | Repo ok. `v1.5` am 19.12. veröffentlicht (ghcr.io) und auf LM2 in Betrieb. Finaler Tag für die Abgabe fehlt, Repo noch nicht auf git.gibb.ch (#29) |
+| Repository-URL und finaler Release-Tag oder Commit-ID | ⚠️ | Repo ok. `v1.5` am 19.12. veröffentlicht (ghcr.io) und auf LM2 in Betrieb. Finaler Tag für die Abgabe fehlt |
 | Vollständiger Quellcode, Compose- oder Kubernetes-Manifeste, Konfiguration | ✅ | `app/`, `k8s/`, `docs/Tag10–12/` |
 | Build- und Startanleitung mit Voraussetzungen | ✅ | `README.md` für App und k3s, [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md) für LM1/LM2 (ein Befehl `deploy/deploy.sh`), auf leeren VMs getestet (#17). Nachbau durch Arno und Luca offen (#6) |
 | Keine Passwörter, Tokens, privaten Schlüssel im Repo | ✅ | In `deploy/` alles in `.env`/`secrets/` (Zufallswerte). Demo-Passwort entfernt (#25), Demo-Logins gelten nur lokal. Details [`SECURITY.md`](SECURITY.md) |
