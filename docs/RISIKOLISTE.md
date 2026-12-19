@@ -1,7 +1,7 @@
 # Risikoliste Plattform Zeiterfassung (LM1/LM2)
 
 Bewertung: **W** Wahrscheinlichkeit, **A** Auswirkung, je 1 (gering) bis 3 (hoch). **R** = W × A.
-Stand: 19.12.2026. Ergänzt nach Tag 13 (Backup und Restore). Die Security-Punkte vervollständigt [Issue #2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2).
+Stand: 19.12.2026. Ergänzt nach Tag 13 (Backup und Restore) und Tag 14 (Alarmtests, Trivy). Die Security-Punkte vervollständigt [Issue #2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2).
 
 | # | Risiko | W | A | R | Massnahme | Status |
 |---|---|---|---|---|---|---|
@@ -15,3 +15,5 @@ Stand: 19.12.2026. Ergänzt nach Tag 13 (Backup und Restore). Die Security-Punkt
 | R8 | **Grafana-Demo-Passwort in alten Tagesabgaben** (`docs/Tag10–12`) | 2 | 1 | 2 | In `deploy/` zufällige Passwörter in `.env`. Alte Stellen vor der Abgabe bereinigen | ⚠️ offen (#12) |
 | R9 | **LM2 hat nur 1 CPU** (ELK, Mattermost und App teilen sie) | 2 | 2 | 4 | Alarm `LM2HighCpuUsage`, Runbook. Bei Dauerlast ELK auf eine eigene VM | beobachtet |
 | R10 | **Doppelte Alarme** für denselben Ausfall (Prometheus-Regel und Grafana UC1) | 3 | 1 | 3 | Bekannt, im Incident Report beschrieben | akzeptiert |
+| R11 | **Alle Zugriffe über Funnel/Tailscale erscheinen als `172.18.0.1`** (Docker-Proxy ersetzt die Quell-IP) | 3 | 2 | 6 | Gefunden beim UC4-Test ([Alarmtests](Tag14/alarmtests.md)). Folge: Fünf Fehlversuche einer Person sperren den Login für alle Funnel-Nutzer während 60 s, und UC4 kann diese Quellen nicht unterscheiden. Verbesserung: Reverse Proxy mit `X-Forwarded-For` vor der App, oder Docker mit `userland-proxy: false` | ⚠️ offen |
+| R12 | **Image mit bekannten Lücken** im Debian-Basisimage | 2 | 2 | 4 | Trivy-Scan: 1.4 hat 292 Funde (0 kritisch, 12 hohe behebbar). Das gehärtete Image hat 202 Funde ohne verfügbaren Fix. Der Workflow `image` scannt jedes Release ([PR #22](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/pull/22)) | ⚠️ bis Release 1.5 |

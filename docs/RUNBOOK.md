@@ -278,7 +278,7 @@ bei mindestens 10 Anfragen im Fenster. Die Regel zählt die Zugriffslogs mit ES|
 
 **Prüfschritte**
 1. In Kibana nach `service.name: zeiterfassung and http.response.status_code >= 500` suchen: Welche Pfade sind betroffen?
-2. Die Fehlermeldungen der App lesen: `service.name: zeiterfassung and log.level: ERROR` oder auf LM2 `sudo docker logs --tail 100 saii-zeiterfassung`.
+2. Die Fehlermeldungen der App lesen: in Kibana `service.name: zeiterfassung and message: *Error*` (die letzte Zeile des Tracebacks nennt die Ursache, z. B. `PermissionError`) oder auf LM2 `sudo docker logs --tail 100 saii-zeiterfassung`.
 3. Speicher und Rechte des Datenverzeichnisses prüfen: `df -h /` und `sudo docker exec saii-zeiterfassung ls -l /data`.
 
 **Sichere Massnahme:** Die Ursache beheben (Platz schaffen, Rechte korrigieren). Danach `sudo docker restart saii-zeiterfassung`, wenn die App hängt.
@@ -323,6 +323,8 @@ Fehlen Cron-Einträge oder der Schlüssel: vom Admin-Rechner `./deploy/deploy.sh
 | Alarm-Links zeigen auf Adressen im Schulnetz | Von zu Hause öffnen sie nicht direkt | Gleiche Seite über die Tailscale-Adresse öffnen (Tabelle [Zugriff](#zugriff)) |
 | LM2 hat 1 CPU | ELK-Start dauert mehrere Minuten, kurz CPU-Alarm möglich | Abwarten, siehe [LM2 CPU hoch](#lm2-cpu-hoch) |
 | UC3 prüft Dienste statt Pods, UC5 zählt Logs statt Metriken | Abweichung vom Use-Case-Dokument (Tag 11) | Auf LM2 läuft kein k3s, und die App hat kein `/metrics` ([Issue #4](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/4)) |
+| Zugriffe über Funnel oder Tailscale erscheinen in der App als `172.18.0.1` | Die Login-Bremse und UC4 behandeln alle diese Nutzer als eine Quelle | In UC4-Nachrichten bedeutet `172.18.0.1` «über Funnel/Tailscale oder von LM2 selbst». Siehe Risiko R11 |
+| Python-Tracebacks der App landen Zeile für Zeile als einzelne Dokumente in Elasticsearch | Ein Fehler erzeugt rund 20 Dokumente, die Ursache steht in der letzten Zeile | Nach `message: *Error*` suchen. Verbesserung: Multiline-Regel in Filebeat |
 | Die Liste der Rules in Kibana bleibt manchmal leer | Rules in der Oberfläche nicht sichtbar | Über *Stack Management → Rules* neu laden oder über die API abfragen |
 | Der Node Exporter auf LM2 wurde von Hand mit `docker run` gestartet | `setup.sh` verwaltet ihn nicht | Bewusst so belassen, das Setup überspringt ihn |
 | Die alten Ordner `~/monitoring`, `~/zeiterfassung-lm2`, `~/mattermost` und `~/elk-stack` liegen noch auf den VMs | nur Verwirrungsgefahr, sie werden nicht mehr verwendet | Nach stabiler Laufzeit löschen |
