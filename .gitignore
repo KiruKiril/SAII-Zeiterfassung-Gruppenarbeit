@@ -15,3 +15,6 @@ generated/
 # Sperr- und Temporärdateien von Office
 ~$*
 ~WRL*.tmp
+
+# erzeugte Abgabe-PDF (docs/build-doku.py)
+abgabe/

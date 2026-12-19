@@ -24,6 +24,7 @@ claude          # CLAUDE.md wird automatisch geladen
 | [`docs/Ablauf_Arbeitspakete.md`](docs/Ablauf_Arbeitspakete.md) | Arbeitspakete und Stand |
 | [`docs/Tag8/`](docs/Tag8/) | Abgabe zur Kurzplanung |
 | [`deploy/INBETRIEBNAHME.md`](deploy/INBETRIEBNAHME.md) | Umgebung LM1/LM2 aufbauen, Zugriff, Abnahmetest |
+| [`docs/DOKU.md`](docs/DOKU.md) | **Schlussdokumentation** in 7 Kapiteln. PDF für die Abgabe: `python docs/build-doku.py` (Anleitung im Skript) |
 | [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) | Netzwerk- und Architekturplan, Datenflüsse, alle Komponenten und Ports |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Betrieb, Alarme, Known Issues, Eskalation |
 | [`docs/SECURITY.md`](docs/SECURITY.md) · [`docs/RISIKOLISTE.md`](docs/RISIKOLISTE.md) | Scan, Secrets, Berechtigungen, Härtung, Risiken |

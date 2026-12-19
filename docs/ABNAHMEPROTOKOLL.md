@@ -11,7 +11,7 @@ Legende: ✅ OK · ❌ NOK · ⏳ noch nicht geprüft
 | # | Testfall | Erwartet | Vorabnahme 19.12. | Beleg | Schlussabnahme |
 |---|---|---|---|---|---|
 | A1 | `python3 app/test_app.py` | 0 Fehler | ✅ 0 Fehler (Flask 3.1.3) | Workflow `image`, Lauf zu PR #22 | ⏳ |
-| A2 | Image-Release: Tag `v<version>` | Tests, Build, Trivy grün, Image auf ghcr.io | ⚠️ Tests, Build, Trivy grün. Push braucht noch die Freigabe des Pakets | Workflow `image`, Tag `v1.5` | ⏳ |
+| A2 | Image-Release: Tag `v<version>` | Tests, Build, Trivy grün, Image auf ghcr.io | ✅ Tests, Build, Trivy und Push grün, 1.5 läuft auf LM2 | Workflow `image`, Tag `v1.5` | ⏳ |
 | A3 | Trivy: keine behebbare kritische Lücke | 0 | ✅ 0 kritisch, 0 behebbar | [SECURITY.md](SECURITY.md#1-security-scan-trivy) | ⏳ |
 
 ## B Plattform (Abnahmetest aus [INBETRIEBNAHME.md](../deploy/INBETRIEBNAHME.md#abnahmetest))
@@ -52,7 +52,6 @@ Legende: ✅ OK · ❌ NOK · ⏳ noch nicht geprüft
 
 | Punkt | Bewertung |
 |---|---|
-| A2 Push nach ghcr.io | blockiert durch die fehlende Freigabe des Pakets, Build und Scan sind ok |
 | B2 Admin-Login | nicht automatisiert geprüft, weil das Passwort nur auf LM2 liegt |
 | UC3 prüft Dienste statt Pods, UC5 Logs statt `/metrics` | begründete Abweichung vom Use-Case-Dokument (kein k3s, kein `/metrics` auf LM2) |
 | Known Issues | siehe [Runbook](RUNBOOK.md#known-issues) und [Risikoliste](RISIKOLISTE.md) |
