@@ -37,6 +37,9 @@ claude          # CLAUDE.md wird automatisch geladen
 docker compose up --build      # http://localhost:8080
 ```
 
+Nur für den **lokalen Start** mit `docker compose` (Testdaten, auch von `app/test_app.py` verwendet).
+Auf LM1/LM2 gelten diese Passwörter nicht: Dort erzeugt `deploy/` zufällige Passwörter (geprüft am 19.12.2026).
+
 | Benutzer | Passwort | Rolle |
 |---|---|---|
 | `kiril` | `geheim123` | admin |

@@ -92,8 +92,8 @@ Auf beiden VMs gibt es nur den Benutzer `vmadmin`.
 
 | # | Massnahme | Vorher | Nachher | Beleg |
 |---|---|---|---|---|
-| H1 | Secrets aus dem Repo | Grafana-Passwort `saii-demo` in den Compose-Dateien von Tag 10/12 | `deploy/` erzeugt alle Passwörter zufällig in `.env` | PR #14, #17 |
-| H2 | Grafana-Admin auf der laufenden LM1 | Demo-Passwort aus dem Repo gültig (Login mit `saii-demo` → 200) | Zufallspasswort, `saii-demo` → **401** | 19.12., siehe unten |
+| H1 | Secrets aus dem Repo | Grafana-Demo-Passwort im Klartext in den Compose-Dateien von Tag 10/12 | `deploy/` erzeugt alle Passwörter zufällig in `.env` | PR #14, #17 |
+| H2 | Grafana-Admin auf der laufenden LM1 | Demo-Passwort aus dem Repo gültig (Login mit dem Demo-Passwort → 200) | Zufallspasswort, Demo-Passwort → **401** | 19.12., siehe unten |
 | H3 | Images gepinnt | `grafana/grafana:latest`, `prom/prometheus:latest`, `prom/node-exporter:latest` (Tag 10/12) | jede Version fest, z. B. `grafana/grafana:13.3.1`, `prom/prometheus:v3.16.0` | `deploy/*/compose.yaml` |
 | H4 | Ports minimiert | Node Exporter auf LM2 auf allen Adressen (`9100:9100`, Tag 10) | Node Exporter und Beats-Eingang nur auf der DMZ-Adresse. Elasticsearch, Logstash-API und Test-Eingang lauschen seit Tag 11 nur auf `127.0.0.1` | Tabelle Netz |
 | H5 | App-Image | 12 behebbare hohe Lücken, pip im Image | Updates beim Bauen, ohne pip, uid 10001 | Trivy oben, PR #22 |
@@ -105,7 +105,7 @@ Beleg H2, Prüfung auf LM1 (Ausgabe ohne Passwort):
 
 ```
 neu: 200     ← Anmeldung mit dem neuen Passwort aus .env
-demo: 401    ← Anmeldung mit saii-demo abgewiesen
+demo: 401    ← Anmeldung mit dem alten Demo-Passwort abgewiesen
 600 .env
 ```
 
@@ -116,4 +116,3 @@ demo: 401    ← Anmeldung mit saii-demo abgewiesen
 | Kibana und Prometheus ohne Anmeldung | R7 | `xpack.security` in Elasticsearch/Kibana einschalten (in der Basic-Lizenz enthalten). Dafür brauchen Logstash, Kibana und der Weiterleiter eigene Benutzer. Prometheus nur auf `127.0.0.1` und Zugriff über Grafana |
 | Quell-IP hinter Funnel/Tailscale ist immer `172.18.0.1` | R11 | Reverse Proxy mit `X-Forwarded-For` vor der App, oder Docker mit `userland-proxy: false` |
 | Sicherung enthält Passwörter, keine Kopie ausserhalb der Umgebung | R4, R5 | Archiv mit `age` verschlüsseln und verschlüsselt ausserhalb von Smartlearn ablegen |
-| Demo-Passwort steht noch in alten Tagesabgaben | R8 | in `docs/Tag10–12` durch einen Platzhalter ersetzen ([#12](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/12)) |
