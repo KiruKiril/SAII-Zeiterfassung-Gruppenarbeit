@@ -159,8 +159,9 @@ else
   health() { [[ $("${DOCKER[@]}" inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null) == healthy ]]; }
   wait_for 600 "Kibana" health saii-kibana
   export KIBANA="http://${KIBANA_LOCAL}:5601"
-  curl -sf -X POST "$KIBANA/api/saved_objects/_import?overwrite=true" -H 'kbn-xsrf: setup' \
-       --form file=@elk/kibana/gespeicherte-suchen.ndjson >/dev/null
+  # «healthy» kommt manchmal, bevor die Saved-Objects-API antwortet: Import bis zu 3 Minuten wiederholen
+  wait_for 180 "Kibana-Import" curl -sf -X POST "$KIBANA/api/saved_objects/_import?overwrite=true" \
+       -H 'kbn-xsrf: setup' --form file=@elk/kibana/gespeicherte-suchen.ndjson
   ok "Kibana: Data View logs-* und gespeicherte Suchen importiert"
   bash elk/kibana-alerting.sh
 fi
