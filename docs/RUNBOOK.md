@@ -32,9 +32,9 @@ und auf den VMs unter `~/saii-deploy/`. Wie man die Umgebung neu aufbaut, steht 
 
 | Absender | Weg | Regeln |
 |---|---|---|
-| Grafana | Prometheus → Grafana Alert Rule → Policy `environment=dmz, team=saii` → Webhook | UC1, UC2 in `deploy/lm1/templates/usecases.yaml` |
+| Grafana | Prometheus → Grafana Alert Rule → Policy `environment=dmz, team=saii` → Webhook | UC1, UC2, UC3 in `deploy/lm1/templates/usecases.yaml` |
 | Alertmanager | Prometheus-Regeln → Alertmanager → Webhook | `deploy/lm1/prometheus/alerts.yml` |
-| Kibana | Kibana Rule → Index `saii-alerts` → `saii-mm-forwarder` → Webhook | SSH, UC4 in `deploy/lm2/elk/kibana-alerting.sh` |
+| Kibana | Kibana Rule → Index `saii-alerts` → `saii-mm-forwarder` → Webhook | SSH, UC4, UC5 in `deploy/lm2/elk/kibana-alerting.sh` |
 
 ## Zugriff
 
@@ -255,6 +255,37 @@ Kibana `UC4: mind. 5 abgelehnte Zugriffe derselben IP in 10 Min`: mindestens 5 A
 
 **Erfolgskriterium:** Keine weiteren abgelehnten Anfragen. Nach 10 Minuten zeigt Mattermost `✅ RESOLVED · UC4`.
 
+### Plattformdienst ausgefallen
+Grafana `UC3 Plattformdienst auf LM2 ausgefallen` (warning, 10 min): Von den drei Diensten Zeiterfassung (`/health`),
+Mattermost (`/api/v4/system/ping`) und Kibana (`/api/status`) antworten nicht alle mit 2xx. Die Nachricht nennt, wie viele bereit sind.
+UC3 ersetzt den geplanten Pod-Alarm: Auf LM2 läuft kein k3s, die Redundanz der Plattform sind diese drei Dienste.
+
+**Prüfschritte**
+1. Prometheus: `probe_success{job="lm2-dienste"} == 0` zeigt den ausgefallenen Dienst (Label `dienst`).
+2. Auf LM2: `sudo docker ps -a --filter name=saii-` und `sudo docker logs --tail 50 <container>`
+3. In Kibana im Zeitraum vor dem Alarm nach `docker stop`, `OOM` oder `exited` in `logs-lm2-system-*` suchen.
+
+**Sichere Massnahme:** `sudo docker start <container>` oder `~/saii-deploy/lm2/setup.sh --yes`. Kibana braucht 1–2 Minuten bis *available*.
+
+**Erfolgskriterium:** Alle drei Prüfungen liefern 1, und Mattermost zeigt `✅ RESOLVED · UC3`.
+
+Ist Mattermost selbst der ausgefallene Dienst, kommt die Nachricht erst an, wenn Mattermost wieder läuft. Den Ausfall sieht man dann in Grafana unter *Alerting*.
+
+### Hohe Fehlerrate
+Kibana `UC5: über 5 % Serverfehler (HTTP 5xx) in 5 Min`: Mehr als 5 % der Antworten der Zeiterfassung sind 5xx,
+bei mindestens 10 Anfragen im Fenster. Die Regel zählt die Zugriffslogs mit ES|QL, weil die App kein `/metrics` hat.
+`/ready` kann dabei weiterhin 200 liefern, UC1 schlägt dann nicht an.
+
+**Prüfschritte**
+1. In Kibana nach `service.name: zeiterfassung and http.response.status_code >= 500` suchen: Welche Pfade sind betroffen?
+2. Die Fehlermeldungen der App lesen: `service.name: zeiterfassung and log.level: ERROR` oder auf LM2 `sudo docker logs --tail 100 saii-zeiterfassung`.
+3. Speicher und Rechte des Datenverzeichnisses prüfen: `df -h /` und `sudo docker exec saii-zeiterfassung ls -l /data`.
+
+**Sichere Massnahme:** Die Ursache beheben (Platz schaffen, Rechte korrigieren). Danach `sudo docker restart saii-zeiterfassung`, wenn die App hängt.
+Nie das Volume löschen.
+
+**Erfolgskriterium:** Neue Anfragen liefern 2xx oder 3xx, und nach spätestens 5 Minuten zeigt Mattermost `✅ RESOLVED · UC5`.
+
 ### Weiterleiter ausgefallen
 Dafür gibt es keinen eigenen Alarm. Symptom: Kibana zeigt eine Rule als *Active*, in Mattermost kommt aber nichts an.
 
@@ -291,7 +322,7 @@ Fehlen Cron-Einträge oder der Schlüssel: vom Admin-Rechner `./deploy/deploy.sh
 | Tailscale auf LM2 verliert die Verbindung zum Koordinationsserver | nur Zugriff von unseren Geräten und Funnel weg, Betrieb und Alarme laufen weiter | In der VMware-Konsole `sudo systemctl restart tailscaled` |
 | Alarm-Links zeigen auf Adressen im Schulnetz | Von zu Hause öffnen sie nicht direkt | Gleiche Seite über die Tailscale-Adresse öffnen (Tabelle [Zugriff](#zugriff)) |
 | LM2 hat 1 CPU | ELK-Start dauert mehrere Minuten, kurz CPU-Alarm möglich | Abwarten, siehe [LM2 CPU hoch](#lm2-cpu-hoch) |
-| UC3 (Pod-Ausfall) und UC5 (Fehlerrate 5xx) sind nicht umgesetzt | keine Alarme dafür | Auf LM2 läuft kein k3s, und die App hat kein `/metrics` ([Issue #4](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/4)) |
+| UC3 prüft Dienste statt Pods, UC5 zählt Logs statt Metriken | Abweichung vom Use-Case-Dokument (Tag 11) | Auf LM2 läuft kein k3s, und die App hat kein `/metrics` ([Issue #4](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/4)) |
 | Die Liste der Rules in Kibana bleibt manchmal leer | Rules in der Oberfläche nicht sichtbar | Über *Stack Management → Rules* neu laden oder über die API abfragen |
 | Der Node Exporter auf LM2 wurde von Hand mit `docker run` gestartet | `setup.sh` verwaltet ihn nicht | Bewusst so belassen, das Setup überspringt ihn |
 | Die alten Ordner `~/monitoring`, `~/zeiterfassung-lm2`, `~/mattermost` und `~/elk-stack` liegen noch auf den VMs | nur Verwirrungsgefahr, sie werden nicht mehr verwendet | Nach stabiler Laufzeit löschen |
