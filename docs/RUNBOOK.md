@@ -318,7 +318,6 @@ Fehlen Cron-Einträge oder der Schlüssel: vom Admin-Rechner `./deploy/deploy.sh
 |---|---|---|
 | Für einen Ausfall der Zeiterfassung melden sich der Alertmanager (1 min) und Grafana (5 min) | doppelte Nachrichten | Die Regel `ZeiterfassungNichtBereit` entfernen, sobald alle UCs in Grafana/Kibana laufen |
 | Kibana und Elasticsearch haben keine Anmeldung (Basic-Lizenz, `xpack.security` aus) | Wer Kibana erreicht, kann Rules ändern | Kibana nur aus LAN/Tailnet erreichbar (IPFire: keine Weiterleitung von wan0 auf 5601), ES nur auf `127.0.0.1` ([Issue #2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2)) |
-| Das Grafana-Admin-Passwort ist noch das Demo-Passwort aus Tag 10 | schwaches Passwort | Mit `grafana cli admin reset-admin-password` ändern und in `.env` nachführen |
 | Tailscale auf LM2 verliert die Verbindung zum Koordinationsserver | nur Zugriff von unseren Geräten und Funnel weg, Betrieb und Alarme laufen weiter | In der VMware-Konsole `sudo systemctl restart tailscaled` |
 | Alarm-Links zeigen auf Adressen im Schulnetz | Von zu Hause öffnen sie nicht direkt | Gleiche Seite über die Tailscale-Adresse öffnen (Tabelle [Zugriff](#zugriff)) |
 | LM2 hat 1 CPU | ELK-Start dauert mehrere Minuten, kurz CPU-Alarm möglich | Abwarten, siehe [LM2 CPU hoch](#lm2-cpu-hoch) |
