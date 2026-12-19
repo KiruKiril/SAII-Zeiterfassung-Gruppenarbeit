@@ -82,7 +82,7 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 | Punkt | Stand | Wo / Was fehlt |
 |---|---|---|
 | Grafana-Dashboard und Prometheus-Abfragen exportiert | ✅ | `docs/Tag10/lm2-monitoring/`, `docs/Tag12/lm1-monitoring/` |
-| ELK Data Views, gespeicherte Suchen, Dashboards | ⚠️ | Data View und 4 Suchen in `docs/Tag11/kibana/`. Kibana-Dashboard fehlt |
+| ELK Data Views, gespeicherte Suchen, Dashboards | ✅ | Data View, 4 Suchen und Dashboard «SAII Betrieb» in `deploy/lm2/elk/kibana/`, beim Aufbau importiert ([DOKU 4.2](DOKU.md#42-logs-elk-lm2)) |
 | Mattermost-Routing mit Firing- und Resolved-Nachweis | ✅ | `docs/Tag12/README.md`, Screenshots `docs/bilder/tag12-*` |
 | Platform-Runbook mit Diagnose, Massnahmen, Erfolgskriterien | ✅ | [`docs/RUNBOOK.md`](RUNBOOK.md): Betrieb, alle Alarme inkl. UC1–UC5, Known Issues, Eskalation |
 | Alle 5 Use Cases alarmieren in Mattermost (Tag 12, «auf das nächste Mal») | ✅ | Alle 5 mit Firing und Resolved getestet: [`docs/Tag14/alarmtests.md`](Tag14/alarmtests.md). UC3 prüft Dienste statt Pods, UC5 zählt Logs |

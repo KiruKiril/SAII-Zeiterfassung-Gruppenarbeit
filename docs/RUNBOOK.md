@@ -327,6 +327,7 @@ Fehlen Cron-Einträge oder der Schlüssel: vom Admin-Rechner `./deploy/deploy.sh
 | Die Liste der Rules in Kibana bleibt manchmal leer | Rules in der Oberfläche nicht sichtbar | Über *Stack Management → Rules* neu laden oder über die API abfragen |
 | Der Node Exporter auf LM2 wurde von Hand mit `docker run` gestartet | `setup.sh` verwaltet ihn nicht | Bewusst so belassen, das Setup überspringt ihn |
 | Die alten Ordner `~/monitoring`, `~/zeiterfassung-lm2`, `~/mattermost` und `~/elk-stack` liegen noch auf den VMs | nur Verwirrungsgefahr, sie werden nicht mehr verwendet | Nach stabiler Laufzeit löschen |
+| Smartlearn pausiert die ganze Lernumgebung (LM1 und LM2 gleichzeitig weg, auch Funnel) | Zeiterfassung nicht erreichbar, **kein Alarm**, weil auch LM1 pausiert ist | Auf smartlearn-hfi.gibb.ch → Lernumgebungen → «Projekt SAII HS2026» → «Fortsetzen». Nach ~1 min laufen alle Container von selbst weiter. Prüfen mit `curl https://li264-vmlm2.tail4f14cb.ts.net/ready` (Risiko R13) |
 | Grafana und Kibana nennen in den Nachrichten die Zeit in UTC | Zeiten eine Stunde früher als MEZ | In den Nachrichten ist «(UTC)» vermerkt |
 
 ## Eskalation

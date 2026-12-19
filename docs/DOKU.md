@@ -33,7 +33,7 @@ Von unseren Geräten aus ist die Zeiterfassung über Tailscale Funnel per HTTPS 
 |---|---|
 | Anwendung | Image `ghcr.io/kirukiril/zeiterfassung:1.5`. 227 automatische Tests. Bei jedem Release-Tag bauen, scannen (Trivy) und veröffentlichen |
 | Aufbau | Ein Befehl (`deploy/deploy.sh`) baut beide VMs vom leeren Zustand auf, getestet in 11 min 40 s |
-| Monitoring und Logs | 7 Prometheus-Ziele, Grafana-Dashboard «LM2 Kundenmonitoring», Kibana mit Data View und 4 gespeicherten Suchen |
+| Monitoring und Logs | 7 Prometheus-Ziele, Grafana-Dashboard «LM2 Kundenmonitoring», Kibana mit Data View, 4 gespeicherten Suchen und Dashboard «SAII Betrieb» |
 | Alarmierung | 5 Use Cases (UC1–UC5) plus SSH-Fehlversuche, alle mit Firing und Resolved in Mattermost getestet. Jede Nachricht verlinkt das Runbook |
 | Recovery | Stündliche Sicherung mit Kopie auf LM1. RPO ≤ 1 h. RTO 35 s (Daten) bzw. 11 min 46 s (ganze LM2), beides geübt |
 | Security | Trivy ohne behebbare kritische Lücken, Secrets nur auf den VMs (Zufallswerte), 8 Härtungsmassnahmen mit Vorher/Nachher |
@@ -132,7 +132,10 @@ Der Logfluss: Container-Logs → Filebeat → Logstash → Elasticsearch → Kib
   - «Zeiterfassung – Fehler und Warnungen»
   - «Root-Cause Zeiterfassung-Ausfall»
   - «LM2 – Systemlogs»
-- **Export:** `docs/Tag11/kibana/gespeicherte-suchen.ndjson`, importierbar unter *Stack Management → Saved Objects*.
+- **Dashboard:** «SAII Betrieb – Zeiterfassung und LM2» zeigt die vier Suchen auf einer Seite, Zeitraum 24 h. Es ist der Einstieg bei einem Alarm.
+- **Export:** `deploy/lm2/elk/kibana/gespeicherte-suchen.ndjson` (Data View, Suchen, Dashboard). `setup.sh` importiert die Datei bei jedem Aufbau, von Hand unter *Stack Management → Saved Objects*.
+
+![Kibana-Dashboard SAII Betrieb](bilder/tag15-kibana-dashboard.jpg)
 
 ### 4.3 Alarmierung (Mattermost, Kanal `alerts`)
 

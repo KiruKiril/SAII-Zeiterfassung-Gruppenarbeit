@@ -82,7 +82,7 @@ Das Skript erledigt der Reihe nach:
 1. Dateien nach `~/saii-deploy` auf beide VMs kopieren. `.env` und `secrets/` werden nie überschrieben.
 2. **LM2**: Zufallspasswörter erzeugen, Admin der Zeiterfassung anlegen (Passwort in `secrets/ze_admin_password`), Zeiterfassung, Node Exporter und Mattermost starten.
    Danach per `mmctl` Admin, Team, Kanal und die drei Webhooks (Alertmanager, Grafana, Kibana) anlegen.
-   Zum Schluss ELK starten, Data View und gespeicherte Suchen importieren, Kibana-Connector und Rules anlegen.
+   Zum Schluss ELK starten, Data View, gespeicherte Suchen und Dashboard importieren, Kibana-Connector und Rules anlegen.
    Dabei geht eine Testnachricht nach Mattermost.
 3. Die Webhook-Dateien von LM2 nach LM1 kopieren. Die URLs laufen nur durch die SSH-Pipe und werden nie angezeigt.
 4. **LM1**: Konfiguration mit den Adressen erzeugen (`generated/`), Monitoring-Stack starten, Prometheus-Ziele und Grafana-Regeln prüfen.

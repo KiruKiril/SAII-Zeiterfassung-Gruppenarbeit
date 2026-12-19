@@ -162,7 +162,7 @@ else
   # «healthy» kommt manchmal, bevor die Saved-Objects-API antwortet: Import bis zu 3 Minuten wiederholen
   wait_for 180 "Kibana-Import" curl -sf -X POST "$KIBANA/api/saved_objects/_import?overwrite=true" \
        -H 'kbn-xsrf: setup' --form file=@elk/kibana/gespeicherte-suchen.ndjson
-  ok "Kibana: Data View logs-* und gespeicherte Suchen importiert"
+  ok "Kibana: Data View logs-*, gespeicherte Suchen und Dashboard importiert"
   bash elk/kibana-alerting.sh
 fi
 
