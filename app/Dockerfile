@@ -10,6 +10,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DATA_DIR=/data
 
+# Sicherheitsupdates des Basisimages einspielen (Trivy fand behebbare Luecken in glibc, OpenSSL, zlib)
+# und pip entfernen: zur Laufzeit wird nichts installiert, pip waere nur Angriffsflaeche.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip uninstall -y pip
+
 # Unprivilegierter Benutzer - der Container laeuft nie als root
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin zeiterfassung \
  && mkdir -p /data && chown 10001:10001 /data
