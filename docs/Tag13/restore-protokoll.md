@@ -1,6 +1,6 @@
 # Restore-Protokoll (Tag 13: Backup und Restore)
 
-Team Brandstifter · 19.12.2026 · Uhrzeiten MEZ · Commit-Stand: Branch `feature/backup-restore` (PR «Sicherung und Wiederherstellung»)
+Team Brandstifter · 19.12.2026 · Uhrzeiten MEZ · Commit-Stand: `main` nach PR #19 (`3f41cbd`)
 
 **Was gesichert wird und warum:** Die Container werden **nicht** gesichert, sie entstehen aus Image und Repo neu.
 Gesichert werden die Daten in den Volumes und die Passwörter, ohne die die Daten nach einem Neuaufbau nicht passen.
@@ -58,6 +58,23 @@ Beim Test gefunden und behoben:
 - Kibana meldete «healthy», bevor der Import der gespeicherten Suchen ging → Import wird jetzt bis 3 min wiederholt.
 - Eine neue LM2 hat einen neuen SSH-Hostschlüssel → `deploy.sh` trägt ihn über die Admin-Verbindung bei LM1 ein.
 - Nach dem Neuaufbau sichert LM2 ihren leeren Zustand, und LM1 holt ihn als «neueste» → Runbook verlangt, den Stand vor dem Ausfall zu wählen.
+
+## Prüfung auf der echten LM2 (ohne Datenverlust)
+
+Nach dem Ausrollen von `main` auf LM1/LM2 am 19.12.2026 um 12:37. Die echten Daten wurden nicht verändert:
+Die Sicherung wurde in ein **separates Volume** wiederhergestellt und daraus eine zweite Zeiterfassung auf `127.0.0.1:18080` gestartet.
+
+| Prüfung | Ergebnis |
+|---|---|
+| erste Sicherung auf LM2 | `20261219-113739` (272 KB), Prüfsummen ok |
+| Kopie auf LM1 | `~/saii-backup-lm2/20261219-113739.tar`, Prüfsummen beim Abholen ok |
+| `times.jsonl`, `users.jsonl` Original gegen Wiederhergestellt | gleiche SHA-256 (`02fc66b2…`, `8b9b9c73…`), je 6 Zeilen |
+| Zeiterfassung aus der Sicherung gestartet | `/ready` **200** |
+| Mattermost-Dump lesbar (`pg_restore -l`) | 103 Tabellen |
+| Cron | LM2 `17 * * * * backup.sh`, LM1 `27 * * * * backup-holen.sh` |
+| Prometheus | Alter der Sicherung 62 s, Regel `BackupVeraltet` geladen (inactive) |
+
+Test-Volume und Test-Container danach entfernt. Die echte Zeiterfassung lief durchgehend (`/ready` 200).
 
 ## RTO und RPO
 
