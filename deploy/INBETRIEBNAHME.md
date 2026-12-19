@@ -150,7 +150,7 @@ Bei leerem `POSTGRES_PASSWORD` und vorhandener Datenbank bricht `setup.sh` desha
 | LM2 `~/elk-stack/secrets/mattermost_webhook` | `~/saii-deploy/lm2/secrets/webhook_kibana` |
 | LM1 `~/monitoring/grafana/secrets/mattermost_webhook` | `~/saii-deploy/lm2/secrets/webhook_grafana` |
 | LM1 `~/monitoring/alertmanager/secrets/mattermost_webhook` | `~/saii-deploy/lm2/secrets/webhook_alertmanager` |
-| Grafana-Passwort `saii-demo` (stand im Compose) | `GRAFANA_ADMIN_PASSWORD` in `~/saii-deploy/lm1/.env` |
+| Grafana-Demo-Passwort (stand im Compose) | `GRAFANA_ADMIN_PASSWORD` in `~/saii-deploy/lm1/.env` |
 
 Fehlt eine Webhook-Datei, legt `setup.sh` den Webhook neu an oder verwendet einen bestehenden mit demselben Namen.
 

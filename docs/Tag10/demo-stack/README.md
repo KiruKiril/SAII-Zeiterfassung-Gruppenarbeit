@@ -19,7 +19,7 @@ docker compose ps
 
 - Grafana: `http://<LM2-IP>:3000`
   - Benutzer: `admin`
-  - Passwort: `saii-demo`
+  - Passwort: der Wert von `GRAFANA_ADMIN_PASSWORD`, der beim Start gesetzt wurde
 - Prometheus Targets: `http://<LM2-IP>:9090/targets`
 - Prometheus Alerts: `http://<LM2-IP>:9090/alerts`
 - Node Exporter: `http://<LM2-IP>:9100/metrics`

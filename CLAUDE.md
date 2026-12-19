@@ -36,6 +36,9 @@ docs/         Chat-Export, Netzwerkplan, Ablauf und Arbeitspakete, Bilder
 
 ## Zugänge für die Demo
 
+Nur für den **lokalen Start** mit `docker compose` (Testdaten, auch von `app/test_app.py` verwendet).
+Auf LM1/LM2 gelten diese Passwörter nicht: Dort erzeugt `deploy/` zufällige Passwörter (geprüft am 19.12.2026).
+
 | Benutzer | Passwort | Rolle |
 |---|---|---|
 | `kiril` | `geheim123` | admin |

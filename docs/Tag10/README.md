@@ -85,5 +85,6 @@ Bezug zum Ablauf: AP 7 (Monitoring) und AP 8 (Alarmierung) in
 
 ## Hinweis zu den Zugangsdaten
 
-Das Grafana-Passwort `saii-demo` im Demo-Stack ist das vorgegebene
-Schulungspasswort und gehört nicht in eine echte Umgebung.
+Das Grafana-Passwort stand ursprünglich als Schulungspasswort im Compose. Es ist entfernt:
+Beim Start muss `GRAFANA_ADMIN_PASSWORD` gesetzt sein, z. B. `GRAFANA_ADMIN_PASSWORD=$(openssl rand -base64 18) docker compose up -d`.
+Die gültige Umgebung steht in [`deploy/`](../../deploy/INBETRIEBNAHME.md), dort entsteht das Passwort zufällig.
