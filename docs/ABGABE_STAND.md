@@ -9,7 +9,23 @@ Offene Punkte sind GitHub-Issues im Milestone **«Projektabgabe 16.01.2027»**: 
 > prüfen, in Betrieb nehmen, betreiben und bei einem Fehler wiederherstellen können.
 > Alle Dateien liegen im Teams-Projektordner und verweisen auf **denselben finalen Release-Stand**.
 
-Stand: 19.12.2026 (nach Tag 15, Alarmtests und Trivy-Scan). Legende: ✅ erledigt · ⚠️ teilweise · ❌ offen
+Stand: 19.12.2026 (nach Tag 15, Release 1.5, Sichtung Teams). Legende: ✅ erledigt · ⚠️ teilweise · ❌ offen
+
+## Vorgaben aus Teams (gesichtet 19.12.2026)
+
+Quelle: Zuweisung «LB 3 – Projektabgabe Zeiterfassungsplattform 26A Brandstifter», Beiträge im Kanal Allgemein (Tag 12–15) und im Kanal Brandstifter.
+
+| Vorgabe | Stand | Was zu tun ist |
+|---|---|---|
+| **Repository auf git.gibb.ch**, `ryo120888` eingeladen (mind. Reporter) | ❌ | Unser Repo liegt auf GitHub. Die Lehrperson hat den GitHub-Link am 14.12. bestätigt, die Zuweisung verlangt aber git.gibb.ch. Spiegel auf git.gibb.ch anlegen und `ryo120888` einladen, oder am 15.01. klären ([#29](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/29)) |
+| In der Zuweisung abgeben: `Brandstifter_26A_SAII_Doku.pdf`, `…_Video.mp4`, `…_Checkliste.docx` (Vorlage `SAII_Projektabgabe_Checkliste_v2.docx` im Anhang) | ⚠️ | Doku-PDF wird mit `docs/build-doku.py` erzeugt. Video und ausgefüllte Checkliste fehlen |
+| Doku: Titelseite mit Teamname, Klasse, allen Mitgliedern, Repo-Link, Release-Tag oder Commit-ID. Aufbau nach Punkt 1 bis 5 der Checkliste | ✅ | [`DOKU.md`](DOKU.md), 7 Kapitel (Tag 15) mit Zuordnung zur Checkliste in Anhang A |
+| Teams-Kanal: ein Ordner pro Tag (8 bis 15), keine leeren Dokumente, keine losen Dateien, ToDo-Liste aktuell | ❌ | Ordner `Abgaben Tag12` ist **leer**, `Tag14` und `Tag15` fehlen, Namen uneinheitlich (`Abgabe Tag13` vs. `Abgaben Tag08`) ([#11](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/11)) |
+| Dateinamen nach Schema `Teamname_Klasse_SAII_…` | ⚠️ | In Teams gemischt: `INF2026A`, `HFI2026A`, `2026A`, `Tag10_…_Brandstifter`. Vorgabe-Beispiel: `Naruto_26A_SAII_Doku.pdf` |
+| Jede Person baut alles in der eigenen Umgebung (wird kontrolliert, sonst Einzelnote) | ⏳ | Arno und Luca, [`Tag15/nachbau-protokoll.md`](Tag15/nachbau-protokoll.md) ([#6](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/6)) |
+| Use-Case-Videos max. 1 min pro Person (Tag 12) | ❌ | Aufteilung im [Storyboard](Tag15/storyboard-video.md) ([#10](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/10)) |
+| Keine Passwörter oder Tokens in Doku, Video oder Repository | ✅ | Repo bereinigt (#25). Für das Video: Regeln im Storyboard |
+| Fragen bis Fr 15.01.2027 im Unterricht stellen | – | Frage git.gibb.ch vorher klären |
 
 ## Prioritäten bis 16.01.2027
 
@@ -47,10 +63,10 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 
 | Punkt | Stand | Wo / Was fehlt |
 |---|---|---|
-| Repository-URL und finaler Release-Tag oder Commit-ID | ⚠️ | Repo ok, Tags bis `v1.4`. Der Workflow `image` baut ab jetzt bei jedem Tag. Finaler Tag für die Abgabe fehlt |
+| Repository-URL und finaler Release-Tag oder Commit-ID | ⚠️ | Repo ok. `v1.5` am 19.12. veröffentlicht (ghcr.io) und auf LM2 in Betrieb. Finaler Tag für die Abgabe fehlt, Repo noch nicht auf git.gibb.ch (#29) |
 | Vollständiger Quellcode, Compose- oder Kubernetes-Manifeste, Konfiguration | ✅ | `app/`, `k8s/`, `docs/Tag10–12/` |
 | Build- und Startanleitung mit Voraussetzungen | ✅ | `README.md` für App und k3s, [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md) für LM1/LM2 (ein Befehl `deploy/deploy.sh`), auf leeren VMs getestet (#17). Nachbau durch Arno und Luca offen (#6) |
-| Keine Passwörter, Tokens, privaten Schlüssel im Repo | ⚠️ | In `deploy/` alles in `.env`/`secrets/` (Zufallswerte). Noch offen: Grafana-Demo-Passwort in `docs/Tag10/12` und Demo-Zugänge in `CLAUDE.md` |
+| Keine Passwörter, Tokens, privaten Schlüssel im Repo | ✅ | In `deploy/` alles in `.env`/`secrets/` (Zufallswerte). Demo-Passwort entfernt (#25), Demo-Logins gelten nur lokal. Details [`SECURITY.md`](SECURITY.md) |
 
 ## 2 Architektur und Inbetriebnahme
 
@@ -58,8 +74,8 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 |---|---|---|
 | Netzwerk- und Architekturplan mit LAN, DMZ, Git und Datenflüssen | ✅ | [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md): Plan mit LAN, DMZ, Internet/Funnel, GitHub/ghcr.io, 10 Datenflüsse |
 | Komponenten und Ports dokumentiert | ✅ | Tabelle aller Container mit Image, Port und Bindung in [`ARCHITEKTUR.md`](ARCHITEKTUR.md#komponenten-und-ports), Sicherheitssicht in [`SECURITY.md`](SECURITY.md#netz) |
-| Schrittweise Inbetriebnahmecheckliste | ⚠️ | [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md) mit Abnahmetest. Nachweis durch einen Testlauf fehlt |
-| Abnahmetests für App, Telemetrie, Alarmierung, Daten | ⚠️ | White-Box-Tests der Use Cases (Tag 11), App-Tests `app/test_app.py`. Gesamtes Abnahmeprotokoll fehlt |
+| Schrittweise Inbetriebnahmecheckliste | ✅ | [`deploy/INBETRIEBNAHME.md`](../deploy/INBETRIEBNAHME.md) mit Abnahmetest, auf leeren VMs getestet (#17). Nachbau durch Arno und Luca: [`Tag15/nachbau-protokoll.md`](Tag15/nachbau-protokoll.md) |
+| Abnahmetests für App, Telemetrie, Alarmierung, Daten | ✅ | 22 Testfälle in [`ABNAHMEPROTOKOLL.md`](ABNAHMEPROTOKOLL.md) (Anwendung, Plattform, Alarmierung, Daten) |
 
 ## 3 Betrieb und Observability
 
@@ -79,7 +95,7 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 | Secrets und Berechtigungen beschrieben | ✅ | [`docs/SECURITY.md`](SECURITY.md): alle Secrets mit Ort und Rechten, Rollen, SSH-Schlüssel, Ports |
 | Aktualisierte Risikoliste mit Massnahmen | ⚠️ | [`RISIKOLISTE.md`](RISIKOLISTE.md) mit Backup und Restore. Security-Punkte vervollständigen (#2) |
 | Backup-Verfahren, Restore-Nachweis, RTO- und RPO-Bewertung | ✅ | stündlich, Kopie auf LM1, Alarm `BackupVeraltet`. [Restore-Protokoll](Tag13/restore-protokoll.md) mit 2 Übungen, RTO/RPO. Restore-Video fehlt noch |
-| Härtung (Modulplan Tag 12/13) | ⚠️ | 6 Massnahmen umgesetzt (gepinnte Images, Zufalls-Passwörter, Ports, Image, Backup-Schlüssel, Actions). Offen: Grafana-Passwort auf LM1, Kibana-Security, Doku mit Vorher/Nachher ([#3](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/3)) |
+| Härtung (Modulplan Tag 12/13) | ⚠️ | 8 Massnahmen mit Vorher/Nachher in [`SECURITY.md`](SECURITY.md), gehärtetes Image 1.5 auf LM2 in Betrieb. Offen: Kibana-Security, R11 ([#3](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/3)) |
 
 ## 5 Incident und Übergabe
 
@@ -92,7 +108,7 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 
 ## 6 Video Proof (max. 5 min pro Gruppe)
 
-❌ noch nicht begonnen. Inhalt laut Checkliste: Commit/Release und Umgebung nennen, Deployment und App zeigen,
+⚠️ [Storyboard](Tag15/storyboard-video.md) steht, Aufnahme fehlt. Inhalt laut Checkliste: Commit/Release und Umgebung nennen, Deployment und App zeigen,
 Metrik, Logsuche und Mattermost-Alarm, Störung diagnostizieren, beheben und Resolved zeigen, Recovery oder Restore
 zeigen. Keine Secrets und keine echten Kundendaten (die Zeiterfassung auf LM2 hat echte Benutzer!).
 Zusätzlich verlangt Tag 12: Video-Proof max. 1 min pro Person zu den 5 Use Cases.
@@ -107,6 +123,7 @@ Zusätzlich verlangt Tag 12: Video-Proof max. 1 min pro Person zu den 5 Use Case
 
 ## Geplanter Aufbau der Abgabe
 
-Ordnerstruktur im Teams-Projektordner gemäss Checkliste, dazu ein Hauptdokument (Word/PDF, aus Markdown im Repo erzeugt):
+Abgabe in der Zuweisung: `Brandstifter_26A_SAII_Doku.pdf` (aus [`DOKU.md`](DOKU.md) mit `docs/build-doku.py`), `Brandstifter_26A_SAII_Video.mp4`, `Brandstifter_26A_SAII_Checkliste.docx`.
+Im Teams-Kanal laut Zuweisung ein Ordner pro Tag (8 bis 15). Die Checkliste empfiehlt zusätzlich:
 `01 Projektdateien` (inkl. Projektjournal) · `02 Architektur` · `03 Inbetriebnahme` · `04 Betrieb und Runbooks` ·
 `05 Übergabe` (in der Vorlage nicht belegt) · `06 Security und Recovery` · `07 Incident Reports` · `08 Video`
