@@ -1,0 +1,17 @@
+# Risikoliste Plattform Zeiterfassung (LM1/LM2)
+
+Bewertung: **W** Wahrscheinlichkeit, **A** Auswirkung, je 1 (gering) bis 3 (hoch). **R** = W × A.
+Stand: 19.12.2026. Ergänzt nach Tag 13 (Backup und Restore). Die Security-Punkte vervollständigt [Issue #2](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/2).
+
+| # | Risiko | W | A | R | Massnahme | Status |
+|---|---|---|---|---|---|---|
+| R1 | **Datenverlust Zeiterfassung oder Mattermost** (Volume gelöscht, Fehlbedienung, defekte Platte) | 2 | 3 | 6 | Stündliche Sicherung auf LM2, Kopie auf LM1, `restore.sh`. Restore geübt ([Protokoll](Tag13/restore-protokoll.md)) | ✅ umgesetzt |
+| R2 | **Totalausfall LM2** (VM weg, Smartlearn-Umgebung zurückgesetzt) | 1 | 3 | 3 | Sicherung inkl. `.env` und `secrets/` liegt auf LM1, Wiederaufbau nach Runbook geübt | ✅ umgesetzt |
+| R3 | **Sicherung läuft still nicht mehr** (Cron weg, Schlüssel ungültig, Platte voll) | 2 | 3 | 6 | Prometheus-Alarm `BackupVeraltet` nach 3 h ohne neue Sicherung, Prüfsummen bei jeder Abholung | ✅ umgesetzt |
+| R4 | **Sicherung und Original gehen gemeinsam verloren** (beide VMs in derselben Smartlearn-Umgebung) | 1 | 3 | 3 | Teilweise: zweite VM. Verbesserung: zusätzlich ausserhalb der Umgebung ablegen (z. B. verschlüsselt per `age` auf das Team-OneDrive) | ⚠️ offen |
+| R5 | **Sicherung enthält Passwörter** (`konfiguration.tar.gz` mit `.env` und Webhooks) | 2 | 2 | 4 | Ordner nur für `vmadmin` lesbar (700/600), Schlüssel von LM1 auf `backup.sh --neueste` beschränkt. Verbesserung: Archiv verschlüsseln | ⚠️ teilweise |
+| R6 | **Logs (Elasticsearch) nicht gesichert** | 2 | 1 | 2 | Bewusst akzeptiert: Logs entstehen neu, für Vorfälle zählt der Zeitraum ab Wiederherstellung | akzeptiert |
+| R7 | **Kibana und Elasticsearch ohne Anmeldung** | 2 | 2 | 4 | Elasticsearch nur auf `127.0.0.1`, Kibana nur aus dem LAN (IPFire). Verbesserung: `xpack.security` | ⚠️ offen (#2, #3) |
+| R8 | **Grafana-Demo-Passwort in alten Tagesabgaben** (`docs/Tag10–12`) | 2 | 1 | 2 | In `deploy/` zufällige Passwörter in `.env`. Alte Stellen vor der Abgabe bereinigen | ⚠️ offen (#12) |
+| R9 | **LM2 hat nur 1 CPU** (ELK, Mattermost und App teilen sie) | 2 | 2 | 4 | Alarm `LM2HighCpuUsage`, Runbook. Bei Dauerlast ELK auf eine eigene VM | beobachtet |
+| R10 | **Doppelte Alarme** für denselben Ausfall (Prometheus-Regel und Grafana UC1) | 3 | 1 | 3 | Bekannt, im Incident Report beschrieben | akzeptiert |

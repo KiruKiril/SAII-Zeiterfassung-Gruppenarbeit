@@ -11,7 +11,7 @@ die Mattermost-Datenbank und die Logs.
 ## Inhalt
 - [Überblick](#überblick)
 - [Zugriff](#zugriff)
-- [Betrieb](#betrieb): Status, Start und Stopp, Update, Logs, Backup
+- [Betrieb](#betrieb): Status, Start und Stopp, Update, Logs, Backup, Wiederherstellung
 - [Alarme](#alarme)
 - [Known Issues](#known-issues)
 - [Eskalation](#eskalation)
@@ -99,14 +99,45 @@ Die Compose-Projekte heissen: `saii-ze` (Zeiterfassung), `saii-mm` (Mattermost),
 - Direkt: `sudo docker logs --tail 50 <container>`.
 
 ### Backup
-**Noch offen** ([Issue #1](https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/issues/1)).
-Zu sichernde Volumes:
-- `saii-ze_zeiterfassung-data` (Buchungen, `users.jsonl`)
-- `saii-mm_postgres-data` (Mattermost)
-- `saii-elk_elasticsearch-data` (Logs, kann man notfalls verlieren)
-- auf LM1 `monitoring_grafana-data`
+Gesichert werden die **Daten**, nicht die Container (die entstehen aus Image und Repo neu).
 
-Dazu die Dateien `~/saii-deploy/*/.env` und `secrets/`.
+| Was | Wie | Wo |
+|---|---|---|
+| Zeiterfassung (`saii-ze_zeiterfassung-data`) | Volume als tar, Container dafür ~1 s pausiert | LM2 `~/saii-backup/<zeit>/` |
+| Mattermost-Datenbank | `pg_dump` im laufenden Betrieb | ebenda |
+| Mattermost-Dateien und -Konfiguration | Volumes als tar | ebenda |
+| `.env` und `secrets/` von LM2 | tar (Passwörter passen sonst nicht zur Datenbank) | ebenda |
+| alles oben, geprüft per SHA-256 | LM1 holt die neueste Sicherung ab | LM1 `~/saii-backup-lm2/<zeit>.tar` |
+
+- **Zeitplan:** LM2 sichert stündlich um :17 (`backup.sh`), LM1 holt um :27 ab (`backup-holen.sh`). Beides richten die Setup-Skripte per Cron ein.
+- **Aufbewahrung:** LM2 72 Stunden, LM1 7 Tage.
+- **Zugriff:** Der Schlüssel `~/.ssh/saii_backup` von LM1 darf auf LM2 nur `backup.sh --neueste` ausführen (`restrict,command=` in `authorized_keys`).
+- **Nicht gesichert, bewusst:** Elasticsearch (Logs, entstehen neu), Prometheus-Verlauf, Grafana (Dashboards und Regeln kommen aus dem Repo).
+- **Von Hand:** `~/saii-deploy/lm2/backup.sh` auf LM2, `~/saii-deploy/lm1/backup-holen.sh` auf LM1. Logs: `~/backup.log`, `~/backup-holen.log`.
+
+### Wiederherstellung
+Nachweis und gemessene Zeiten: [Restore-Protokoll](Tag13/restore-protokoll.md).
+
+**Daten auf LM2 kaputt oder versehentlich gelöscht** (LM2 läuft):
+```bash
+ls ~/saii-backup/                                   # Stand wählen
+~/saii-deploy/lm2/restore.sh ~/saii-backup/<zeit>   # prüft Prüfsummen, fragt nach
+~/saii-deploy/lm2/restore.sh ~/saii-backup/<zeit> --yes            # alles
+~/saii-deploy/lm2/restore.sh ~/saii-backup/<zeit> --nur ze --yes   # nur Zeiterfassung
+```
+
+**LM2 ganz verloren** (neue VM, Sicherung liegt auf LM1):
+1. Neue LM2 bereitstellen, SSH-Zugang wie im [Schnellstart](../deploy/INBETRIEBNAHME.md#schnellstart-eigene-umgebung-aufbauen).
+2. Auf LM1 den letzten Stand **vor dem Ausfall** wählen (`ssh vmlm1 ls -l ~/saii-backup-lm2/`) und auf die neue LM2 kopieren.
+   Achtung: Sobald die neue LM2 eingerichtet ist, sichert sie ihren leeren Zustand, und LM1 holt diesen als neueste Sicherung.
+   `ssh vmlm1 'cat ~/saii-backup-lm2/<zeit>.tar' | ssh vmlm2 'cat > ~/restore.tar'`
+3. Auf LM2 die alte Konfiguration zurückholen, damit die Passwörter zur Datenbank passen:
+   `mkdir -p ~/saii-deploy/lm2 && tar -xf ~/restore.tar -C /tmp && tar -xzf /tmp/20*/konfiguration.tar.gz -C ~/saii-deploy/lm2`
+4. Vom Admin-Rechner `./deploy/deploy.sh vmlm1 vmlm2 --yes` (übernimmt `.env` und `secrets/`, baut alles auf).
+5. Auf LM2 `~/saii-deploy/lm2/restore.sh ~/restore.tar --yes`.
+
+**Erfolgskriterium:** `/ready` liefert 200, Login funktioniert, die letzten Buchungen vor der Sicherung sind da, Mattermost zeigt den Kanal `alerts` mit den alten Nachrichten.
+Alles, was nach der Sicherung erfasst wurde, fehlt (höchstens eine Stunde, siehe RPO im Protokoll).
 
 ---
 
@@ -234,6 +265,19 @@ Dafür gibt es keinen eigenen Alarm. Symptom: Kibana zeigt eine Rule als *Active
 **Sichere Massnahme:** `sudo docker start saii-mm-forwarder` oder `~/saii-deploy/lm2/setup.sh --yes`. Offene Alarme werden danach nachgeliefert.
 
 **Erfolgskriterium:** Das Log zeigt `weitergeleitet: …`, und die Nachrichten erscheinen in Mattermost.
+
+### Backup veraltet
+Alarm `BackupVeraltet` (Prometheus auf LM1): Die neueste Sicherung auf LM1 ist älter als drei Stunden oder es gibt keine.
+
+**Prüfschritte**
+1. Auf LM1: `tail -5 ~/backup-holen.log` (Fehler beim Abholen?)
+2. Auf LM2: `tail -5 ~/backup.log` und `ls -t ~/saii-backup | head -3` (läuft die Sicherung selbst?)
+3. Cron vorhanden? `crontab -l` auf beiden VMs
+
+**Sichere Massnahme:** Auf LM2 `~/saii-deploy/lm2/backup.sh`, danach auf LM1 `~/saii-deploy/lm1/backup-holen.sh`.
+Fehlen Cron-Einträge oder der Schlüssel: vom Admin-Rechner `./deploy/deploy.sh vmlm1 vmlm2 --yes`.
+
+**Erfolgskriterium:** `backup-holen.sh` meldet «Sicherung … von LM2 geholt», der Alarm wird nach einigen Minuten RESOLVED.
 
 ---
 

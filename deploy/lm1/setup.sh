@@ -53,6 +53,12 @@ render templates/mattermost.yaml  generated/alerting/mattermost.yaml
 render templates/usecases.yaml    generated/alerting/usecases.yaml
 ok "Konfiguration für LM2_IP=$LM2_IP in generated/ erzeugt"
 
+# --- Sicherung von LM2 abholen ----------------------------------------------------------------
+# Eigener Schlüssel nur dafür; deploy.sh trägt ihn auf LM2 mit command= und restrict ein.
+mkdir -p generated/textfile; chmod 755 generated/textfile
+[[ -f $HOME/.ssh/saii_backup ]] || { mkdir -p "$HOME/.ssh"; ssh-keygen -q -t ed25519 -N "" -C "saii-backup@$(hostname)" -f "$HOME/.ssh/saii_backup"; }
+cron_set "$HERE/backup-holen.sh" "27 * * * *"
+
 # --- Starten ----------------------------------------------------------------------------------
 info "Monitoring-Stack"
 dc up -d --remove-orphans

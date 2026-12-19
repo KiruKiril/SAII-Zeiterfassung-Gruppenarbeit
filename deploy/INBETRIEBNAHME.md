@@ -119,6 +119,7 @@ Der Funnel ist auf LM2 eingerichtet (`sudo tailscale funnel status`, Ziel `http:
 | 6 | Kibana → Discover, Data View `logs-*` | aktuelle Logs von LM2 und der Zeiterfassung |
 | 7 | Ausfalltest: `sudo docker stop saii-zeiterfassung`, nach ~6 min `sudo docker start saii-zeiterfassung` | FIRING und RESOLVED von Grafana in `alerts` ([Incident Report](../docs/Tag12/incident-report.md)) |
 | 8 | 4 falsche SSH-Logins auf LM2 | FIRING «SSH-Login-Fehlversuche» von Kibana, nach 5 min RESOLVED |
+| 9 | Auf LM1: `ls ~/saii-backup-lm2/` und `crontab -l` | mindestens eine `<zeit>.tar`, Einträge für `backup-holen.sh` (LM1) und `backup.sh` (LM2) |
 
 ## Wo liegt was
 
@@ -127,6 +128,8 @@ Der Funnel ist auf LM2 eingerichtet (`sudo tailscale funnel status`, Ziel `http:
 | `lm*/.env` | Adressen und Passwörter | nein |
 | `lm2/secrets/webhook_*`, `lm1/secrets/webhook_*` | Mattermost-Webhook-URLs | nein |
 | `lm2/secrets/ze_admin_password` | Startpasswort Admin der Zeiterfassung | nein |
+| `~/saii-backup/` (LM2), `~/saii-backup-lm2/` (LM1) | Sicherungen, siehe [Runbook](../docs/RUNBOOK.md#backup) | nein |
+| `~/.ssh/saii_backup` (LM1) | Schlüssel, der auf LM2 nur die neueste Sicherung lesen darf | nein |
 | `lm1/generated/` | Prometheus- und Grafana-Konfiguration mit Adressen, aus `lm1/templates/` | nein |
 | alles andere | Compose-Dateien, Konfiguration, Skripte | ja |
 

@@ -77,8 +77,8 @@ Wer ein Issue übernimmt, weist es sich auf GitHub zu. Erledigte Punkte hier auf
 |---|---|---|
 | Security-Scan oder Policy-Finding mit Bewertung | ❌ | z. B. Trivy auf `ghcr.io/kirukiril/zeiterfassung:1.4` |
 | Secrets und Berechtigungen beschrieben | ⚠️ | einzeln erwähnt (Webhooks, `.env`, k8s-Secret), keine Gesamtübersicht |
-| Aktualisierte Risikoliste mit Massnahmen | ❌ | bekannt: Kibana/ES ohne Anmeldung, Grafana-Demo-Passwort, 1 CPU auf LM2 |
-| Backup-Verfahren, Restore-Nachweis, RTO- und RPO-Bewertung | ❌ | Volumes Zeiterfassung, Mattermost (Postgres), Elasticsearch. **Grösster offener Block** |
+| Aktualisierte Risikoliste mit Massnahmen | ⚠️ | [`RISIKOLISTE.md`](RISIKOLISTE.md) mit Backup und Restore. Security-Punkte vervollständigen (#2) |
+| Backup-Verfahren, Restore-Nachweis, RTO- und RPO-Bewertung | ✅ | stündlich, Kopie auf LM1, Alarm `BackupVeraltet`. [Restore-Protokoll](Tag13/restore-protokoll.md) mit 2 Übungen, RTO/RPO. Restore-Video fehlt noch |
 | Härtung (Modulplan Tag 12/13) | ❌ | Härtungsmassnahmen dokumentieren und umsetzen |
 
 ## 5 Incident und Übergabe
