@@ -1,5 +1,6 @@
 # Grafana Alert Rules für die Use Cases, die Prometheus messen kann (Tag 12)
-# UC 1 Zeiterfassung nicht erreichbar · UC 2 VM-Speicher auf LM2 läuft voll
+# UC 1 Zeiterfassung nicht erreichbar · UC 2 VM-Speicher auf LM2 läuft voll · UC 3 Plattformdienst ausgefallen
+# UC 4 und UC 5 werten Logs aus und liegen in Kibana (deploy/lm2/elk/kibana-alerting.sh)
 # Aufbau je Regel: A = Prometheus-Abfrage, B = letzter Wert, C = Schwelle (Bedingung)
 apiVersion: 1
 
@@ -84,3 +85,41 @@ groups:
           messwert: "Belegung = {{ humanize $values.B.Value }} % · Schwelle > 85 % während 10 Min"
           naechster_schritt: Mit df -h und du -sh grosse Dateien finden, alte Logs und Docker-Reste (docker system df) aufräumen.
           runbook_url: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#lm2-festplatte-voll
+
+      - uid: uc3-lm2-dienste
+        title: UC3 Plattformdienst auf LM2 ausgefallen
+        condition: C
+        for: 10m
+        noDataState: Alerting       # keine Messwerte = Blackbox kaputt = ebenfalls Alarm
+        execErrState: Alerting
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: sum(probe_success{job="lm2-dienste"})
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: lt, params: [3] }
+        labels:
+          environment: dmz
+          team: saii
+          service: lm2-plattform
+          host: LM2
+          severity: warning
+        annotations:
+          summary: Auf LM2 ist nicht jeder Plattformdienst bereit
+          description: Zeiterfassung (/health), Mattermost und Kibana antworten seit mindestens 10 Minuten nicht alle mit 2xx.
+          messwert: "Bereit: {{ $values.B.Value }} von 3 · Schwelle < 3 während 10 Min"
+          naechster_schritt: In Prometheus probe_success{job="lm2-dienste"} == 0 zeigt den Dienst. Auf LM2 docker ps -a und docker logs prüfen, dann gemäss Runbook starten.
+          runbook_url: https://github.com/KiruKiril/SAII-Zeiterfassung-Gruppenarbeit/blob/main/docs/RUNBOOK.md#plattformdienst-ausgefallen

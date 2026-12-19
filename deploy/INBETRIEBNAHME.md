@@ -114,12 +114,13 @@ Der Funnel ist auf LM2 eingerichtet (`sudo tailscale funnel status`, Ziel `http:
 | 1 | `curl http://<LM2_IP>:8080/ready` | HTTP 200 |
 | 2 | Login Zeiterfassung mit `admin` und dem Passwort aus `secrets/ze_admin_password` | Startseite, Admin-Menü |
 | 3 | Mattermost, Kanal `alerts` | «🧪 Connector-Test Kibana → Mattermost» |
-| 4 | Prometheus → Status → Targets | `lm2-node`, `lm1-node`, `zeiterfassung-ready`, `prometheus` alle UP |
-| 5 | Grafana → Alerting → Alert rules | UC1 und UC2 im Ordner SAII, Status Normal |
+| 4 | Prometheus → Status → Targets | `lm2-node`, `lm1-node`, `zeiterfassung-ready`, `lm2-dienste` (3 Ziele), `prometheus` alle UP |
+| 5 | Grafana → Alerting → Alert rules | UC1, UC2 und UC3 im Ordner SAII, Status Normal |
 | 6 | Kibana → Discover, Data View `logs-*` | aktuelle Logs von LM2 und der Zeiterfassung |
 | 7 | Ausfalltest: `sudo docker stop saii-zeiterfassung`, nach ~6 min `sudo docker start saii-zeiterfassung` | FIRING und RESOLVED von Grafana in `alerts` ([Incident Report](../docs/Tag12/incident-report.md)) |
 | 8 | 4 falsche SSH-Logins auf LM2 | FIRING «SSH-Login-Fehlversuche» von Kibana, nach 5 min RESOLVED |
 | 9 | Auf LM1: `ls ~/saii-backup-lm2/` und `crontab -l` | mindestens eine `<zeit>.tar`, Einträge für `backup-holen.sh` (LM1) und `backup.sh` (LM2) |
+| 10 | Kibana → Stack Management → Rules | SSH, UC4 und UC5 mit Tag `tag12`, aktiv |
 
 ## Wo liegt was
 

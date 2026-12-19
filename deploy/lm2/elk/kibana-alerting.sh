@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kibana → Mattermost (Tag 12): Connector und zwei Rules anlegen.
+# Kibana → Mattermost (Tag 12): Connector und drei Rules anlegen (SSH, UC4, UC5).
 # Wird von deploy/lm2/setup.sh aufgerufen. Von Hand:  KIBANA=http://<adresse>:5601 bash elk/kibana-alerting.sh
 #
 # Lizenz: Mit «Basic» (gratis) erlaubt Kibana keinen Webhook-Connector. Deshalb:
@@ -85,7 +85,33 @@ uc4 = rule(
   "✅ **RESOLVED · UC4 Abgelehnte Zugriffe** · Quell-IP **{{alert.id}}**\n"
   "In den letzten 10 Min weniger als 5 abgelehnte Anfragen. [Runbook]("+rb+"#abgelehnte-zugriffe)")
 
-for r in (ssh,uc4): print(json.dumps(r,ensure_ascii=False))
+# UC5: Anteil der Serverfehler. Die App hat kein /metrics, deshalb zählt ES|QL die Zugriffslogs von gunicorn.
+# Mindestens 10 Anfragen im Fenster, damit ein einzelner Fehler in der Nacht keinen Alarm auslöst
+# (die Blackbox-Prüfung von LM1 allein erzeugt rund 20 Anfragen in 5 Min).
+uc5_esql = ("FROM logs-zeiterfassung-* | WHERE http.response.status_code IS NOT NULL"
+  " | STATS anfragen = COUNT(*), fehler = COUNT(CASE(http.response.status_code >= 500, 1, null))"
+  " | EVAL anteil = ROUND(fehler * 100.0 / anfragen, 1)"
+  " | WHERE anfragen >= 10 AND anteil > 5")
+uc5_name = "UC5: über 5 % Serverfehler (HTTP 5xx) in 5 Min"
+uc5 = {
+  "name":uc5_name,"rule_type_id":".es-query","consumer":"stackAlerts",
+  "tags":["tag12","uc5"],"schedule":{"interval":"1m"},
+  "params":{"searchType":"esqlQuery","esqlQuery":{"esql":uc5_esql},"timeField":"@timestamp",
+    "timeWindowSize":5,"timeWindowUnit":"m","threshold":[0],"thresholdComparator":">",
+    "size":10,"groupBy":"all","excludeHitsFromPreviousRun":False,"aggType":"count"},
+  "actions":[
+    {"group":"query matched","id":cid,"params":doc("firing",uc5_name,
+      "🔥 **FIRING · UC5 Hohe Fehlerrate der Zeiterfassung** (environment=dmz)\n"
+      "{{#context.hits}}**{{_source.anteil}} %** Serverfehler: {{_source.fehler}} von {{_source.anfragen}} Anfragen in 5 Min{{/context.hits}}"
+      " (Schwelle > 5 %) · Priorität: critical · erkannt {{context.date}}\n"
+      "\nNächster Schritt: In Kibana die Fehlermeldungen der App lesen (level ERROR). [Kibana Discover]({{{context.link}}}) · [Runbook]("+rb+"#hohe-fehlerrate)"),
+     "frequency":{"summary":False,"notify_when":"onActionGroupChange","throttle":None}},
+    {"group":"recovered","id":cid,"params":doc("resolved",uc5_name,
+      "✅ **RESOLVED · UC5 Hohe Fehlerrate der Zeiterfassung**\n"
+      "In den letzten 5 Min höchstens 5 % Serverfehler. [Runbook]("+rb+"#hohe-fehlerrate)"),
+     "frequency":{"summary":False,"notify_when":"onActionGroupChange","throttle":None}}]}
+
+for r in (ssh,uc4,uc5): print(json.dumps(r,ensure_ascii=False))
 P
 
 while read -r r; do

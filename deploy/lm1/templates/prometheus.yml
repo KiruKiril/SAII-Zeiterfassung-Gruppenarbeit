@@ -47,3 +47,24 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: blackbox:9115
+
+  # Plattformdienste auf LM2: Zeiterfassung (Prozess lebt), Mattermost, Kibana (Use Case 3)
+  # Ersatz für «Pods bereit»: Auf LM2 läuft kein k3s, die Redundanz der Plattform sind diese drei Dienste.
+  - job_name: lm2-dienste
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://__LM2_IP__:8080/health"]
+        labels: { host: LM2, dienst: zeiterfassung }
+      - targets: ["http://__LM2_IP__:8065/api/v4/system/ping"]
+        labels: { host: LM2, dienst: mattermost }
+      - targets: ["http://__LM2_IP__:5601/api/status"]
+        labels: { host: LM2, dienst: kibana }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
