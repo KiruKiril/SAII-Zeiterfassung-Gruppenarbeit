@@ -5,7 +5,7 @@ name: saii-ze
 
 services:
   zeiterfassung:
-    image: ghcr.io/kirukiril/zeiterfassung:${ZE_TAG:-1.4}
+    image: ghcr.io/kirukiril/zeiterfassung:${ZE_TAG:-1.5}
     container_name: saii-zeiterfassung
     restart: unless-stopped
     ports:
