@@ -1,0 +1,53 @@
+# Image der Zeiterfassung bauen, prüfen und nach ghcr.io pushen.
+# Auslöser: ein Tag v<version> (z. B. v1.5) → Image ghcr.io/kirukiril/zeiterfassung:1.5
+# Bei Pull Requests nur testen, bauen und scannen, nichts pushen.
+name: image
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["app/**", ".github/workflows/image.yml"]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/kirukiril/zeiterfassung
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Tests
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q -r app/requirements.txt
+          cd app && /tmp/venv/bin/python test_app.py
+
+      - name: Version bestimmen
+        id: v
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then echo "tag=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else echo "tag=pr-${{ github.event.number }}" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Image bauen
+        run: docker build -t "$IMAGE:${{ steps.v.outputs.tag }}" app
+
+      - name: Trivy-Scan (bricht ab bei behebbaren kritischen Lücken)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ steps.v.outputs.tag }}
+          scanners: vuln,secret
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Nach ghcr.io pushen
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:${{ steps.v.outputs.tag }}"
